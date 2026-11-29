@@ -78,4 +78,20 @@ const gallery = defineCollection({
     }),
 });
 
-export const collections = { writing, books, talks, gallery };
+const work = defineCollection({
+  loader: glob({ base: './src/content/work', pattern: '**/[^_]*.{md,mdx}' }),
+  schema: z.object({
+    title: z.string(),
+    year: z.number().int(),
+    category: z.enum(['systems', 'tools', 'web']),
+    stack: z.string(),
+    repo: z.string().url(),
+    site: z.string().url().optional(),
+    summary: z.object({ en: z.string().min(1), ar: z.string().min(1) }),
+    post: z.string().optional(),
+    featured: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { writing, books, talks, gallery, work };

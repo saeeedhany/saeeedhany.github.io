@@ -1,0 +1,122 @@
+---
+import PageSearch from './PageSearch.astro';
+import { COPY, type Lang } from '../data/site';
+import { WORK_CATEGORIES, getWork, projectHref, storyHref } from '../data/work';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = COPY[lang];
+const projects = await getWork();
+const countIn = (cat: string) => projects.filter((p) => p.data.category === cat).length;
+---
+
+<section class="band s-paper">
+  <div class="container">
+    <div class="head">
+      <div class="head__title">
+        <h1 class="display display--heading">{t.work}</h1>
+      </div>
+      <span class="head__link chrome" style="text-decoration: none">
+        {String(projects.length).padStart(2, '0')}
+      </span>
+    </div>
+
+    <div class="filters" data-filters="work" hidden>
+      <PageSearch label={t.searchWork} />
+      <div class="filters__group" role="group" aria-labelledby="f-cat">
+        <span id="f-cat" class="filters__key chrome chrome--intl">
+          {t.filterCategory}
+        </span>
+        <div class="chips">
+          <button type="button" class="chip" data-f="category" data-v="" aria-pressed="true">
+            {t.all} <span class="chip__n" data-n></span>
+          </button>
+          {WORK_CATEGORIES.map((cat) => (
+            <button type="button" class="chip" data-f="category" data-v={cat} aria-pressed="false">
+              {t.workCategories[cat]}{' '}
+              <span class="chip__n" data-n>
+                {String(countIn(cat)).padStart(2, '0')}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="filters__foot">
+        <span class="filters__count chrome chrome--intl" aria-live="polite" data-count data-label={t.showing}></span>
+        <button type="button" class="filters__clear chrome chrome--intl" data-clear hidden>
+          {t.clear}
+        </button>
+      </div>
+    </div>
+
+    {WORK_CATEGORIES.map((cat) => {
+      const items = projects.filter((p) => p.data.category === cat);
+      if (!items.length) return null;
+      return (
+        <div style="margin-block-end: var(--s-4xl)" data-group>
+          <h2 class="chrome chrome--label chrome--intl" style="margin-block-end: var(--s-l); opacity:.7">
+            {t.workCategories[cat]} · {String(items.length).padStart(2, '0')}
+          </h2>
+          <div class="rows">
+            {items.map((p) => {
+              const story = storyHref(p, lang);
+              return (
+                <div
+                  class="row row--talk"
+                  data-item
+                  data-category={p.data.category}
+                  data-text={[
+                    p.data.title,
+                    p.data.summary.en,
+                    p.data.summary.ar,
+                    p.data.stack,
+                    t.workCategories[p.data.category],
+                  ].join(' ')}
+                >
+                  <span class="row__meta chrome">{p.data.year}</span>
+                  <a class="row__link" href={projectHref(p)} target="_blank" rel="noopener">
+                    <span class="row__title" dir="auto">
+                      {p.data.title}
+                    </span>
+                    <span class="read" style="display:block; margin-block-start: var(--s-s); opacity:.8">
+                      {p.data.summary[lang]}
+                    </span>
+                  </a>
+                  <span class="row__end">
+                    <span class="row__meta chrome">{p.data.stack}</span>
+                    {story && (
+                      <a class="chrome chrome--intl work__story" href={story} data-story>
+                        {t.story}
+                      </a>
+                    )}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    })}
+
+    <p class="filters__empty read" data-empty hidden>
+      {t.nothingMatches}
+    </p>
+  </div>
+</section>
+
+<style>
+  .work__story {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>
+
+<script>
+  import { onPage } from '../scripts/lifecycle';
+  import { initFilters } from '../scripts/filters';
+
+  onPage('filters:work', () => initFilters('work', { category: (el, v) => el.dataset.category === v }));
+</script>

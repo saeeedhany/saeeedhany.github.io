@@ -26,10 +26,11 @@ export const THEMES = [
   { id: 'malachite', ink: '#006935', name: { en: 'Malachite', ar: 'دهنج' } },
 ] as const;
 
-export type Section = 'writing' | 'talks' | 'books' | 'gallery' | 'about';
+export type Section = 'writing' | 'work' | 'talks' | 'books' | 'gallery' | 'about';
 
 export const NAV: { section: Section; label: Record<Lang, string> }[] = [
   { section: 'writing', label: { ar: 'الكتابة', en: 'Writing' } },
+  { section: 'work', label: { ar: 'الأعمال', en: 'Work' } },
   { section: 'talks', label: { ar: 'المحادثات', en: 'Talks' } },
   { section: 'books', label: { ar: 'المكتبة', en: 'Library' } },
   { section: 'gallery', label: { ar: 'المعرض', en: 'Gallery' } },
@@ -54,11 +55,11 @@ export const EPIGRAPH = {
   },
   en: {
     text:
-      'The seeker of truth is not one who studies the writings of the ancients and, ' +
-      'following his own disposition, puts his trust in them. The seeker of truth is one ' +
-      'who suspects his own understanding of them, who suspends judgement on what he ' +
-      'takes from them — who follows proof and demonstration, and not the word of a man ' +
-      'who is, after all, only human.',
+      'The seeker of truth is not one who merely studies the writings of earlier scholars, ' +
+      'passively indulging his natural inclination to think well of them. Rather, the true ' +
+      'seeker of truth is one who questions his own assumptions about them, suspends judgment ' +
+      'concerning what he understands from their words, and follows evidence and proof, ' +
+      'not the authority of the one who speaks, for he is but a human being.',
     attr: 'Ibn al-Haytham — Doubts on Ptolemy',
   },
 } as const;
@@ -106,6 +107,10 @@ export const COPY = {
     searchWriting: 'ابحث في الكتابات',
     searchLibrary: 'ابحث في المكتبة',
     searchTalks: 'ابحث في المحادثات',
+    searchWork: 'ابحث في الأعمال',
+    work: 'الأعمال',
+    story: 'القصة',
+    workCategories: { systems: 'أنظمة', tools: 'أدوات', web: 'الويب' },
     searchHint: (posts: number, books: number) => `${posts} كتابة و${books} كتب`,
     searchNone: 'لا نتائج لـ',
     filterLang: 'اللغة',
@@ -178,6 +183,10 @@ export const COPY = {
     searchWriting: 'Search writing',
     searchLibrary: 'Search the library',
     searchTalks: 'Search talks',
+    searchWork: 'Search work',
+    work: 'Work',
+    story: 'Story',
+    workCategories: { systems: 'Systems', tools: 'Tools', web: 'Web' },
     searchHint: (posts: number, books: number) => `${posts} posts and ${books} books`,
     searchNone: 'Nothing matches',
     filterLang: 'Language',
