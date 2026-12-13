@@ -1,0 +1,25 @@
+.top { margin-bottom: 8vh; }
+.page { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 72px; align-items: start; }
+.page .side { position: sticky; top: 9vh; }
+.page .facts { margin-top: 26px; font-size: 12px; color: var(--dim); display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; }
+.page .facts > :nth-child(odd) { color: var(--faint); }
+.page h1 { font-size: clamp(34px, 4.4vw, 50px); font-weight: 300; letter-spacing: -.035em; line-height: 1.08; overflow-wrap: anywhere; }
+.page .by { margin-top: 12px; color: var(--dim); font-size: 16px; }
+.rec-note { margin: 6vh 0 5vh; padding: 22px 26px; border: 1px solid var(--line); border-radius: 8px; background: rgba(232, 217, 168, .025); font-size: 16px; line-height: 1.65; color: var(--fg); font-weight: 300; max-width: 62ch; }
+.rec-note small { display: block; font-family: "Geist Mono", monospace; font-size: 11px; color: var(--star); margin-bottom: 10px; letter-spacing: .04em; }
+.page .by + .prose { margin-top: 6vh; }
+.prose { font-size: 17px; line-height: 1.78; color: var(--body); max-width: 62ch; }
+.prose > * + * { margin-top: 1.15em; }
+.prose strong { color: var(--fg); font-weight: 500; }
+.prose a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; transition: text-decoration-color .3s; }
+.prose a:hover { text-decoration-color: var(--star); }
+.prose code { font-family: "Geist Mono", monospace; font-size: .86em; background: #151517; padding: 2px 6px; border-radius: 4px; }
+.prose hr { border: 0; height: 22px; margin: 2.2em 0; text-align: center; }
+.prose hr::after { content: "\2730"; color: var(--faint); font-size: 13px; }
+.take { margin-top: 5vh; padding-top: 22px; border-top: 1px solid var(--line); max-width: 62ch; }
+.take small { display: block; font-family: "Geist Mono", monospace; font-size: 11px; color: var(--dim); margin-bottom: 10px; }
+.take p { font-size: 17px; line-height: 1.7; color: var(--fg); font-weight: 300; }
+.tags { margin-top: 26px; display: flex; gap: 8px; flex-wrap: wrap; }
+.tags span { font-size: 11px; font-family: "Geist Mono", monospace; color: var(--dim); border: 1px solid var(--line); padding: 4px 10px; border-radius: 99px; }
+.back { display: inline-block; margin-top: 10vh; font-size: 13px; color: var(--dim); transition: color .3s; }
+.back:hover, .back:focus-visible { color: var(--fg); }

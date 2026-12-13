@@ -1,0 +1,57 @@
+---
+import Base from '@saeed/ui/Base.astro';
+import Crumb from '@saeed/ui/Crumb.astro';
+import { getCollection, render } from 'astro:content';
+import Cover from '../components/Cover.astro';
+import Dots from '../components/Dots.astro';
+import { getBooks, type Book } from '../lib/collection';
+import { facts } from '../lib/books';
+import '../styles/books.css';
+import '../styles/page.css';
+
+export async function getStaticPaths() {
+  const books = await getBooks();
+  return books.map((book) => ({ params: { slug: book.slug }, props: { book } }));
+}
+
+const { book } = Astro.props as { book: Book };
+const entry = (await getCollection('books')).find((e) => e.id === book.id)!;
+const { Content } = await render(entry);
+const rows = facts(book);
+---
+<Base
+  title={`${book.title}, Saeed's books`}
+  description={book.description || `${book.title} by ${book.author}`}
+  canonical={`https://books.saeed.cool/${book.slug}/`}
+>
+  <div class="wrap">
+    <div class="top in">
+      <Crumb here="books" href="/" />
+    </div>
+    <article class="page in" style="animation-delay:.08s">
+      <div class="side">
+        <Cover book={book} eager />
+        <div class="facts mono">
+          {rows.map(([k, v]) => (
+            <>
+              <span>{k}</span>
+              {v === 'dots' ? <Dots rating={book.rating} /> : <span>{v}</span>}
+            </>
+          ))}
+        </div>
+      </div>
+      <div class="main">
+        <h1>{book.title}</h1>
+        <p class="by">{book.author}</p>
+        {book.recommendNote && <div class="rec-note"><small>&#10032; why I recommend it</small>{book.recommendNote}</div>}
+        <div class="prose"><Content /></div>
+        {book.takeaway && <div class="take"><small>what I took away</small><p>{book.takeaway}</p></div>}
+        {book.tags.length > 0 && <div class="tags">{book.tags.map((t) => <span>{t}</span>)}</div>}
+        <a class="back" href="/">&#8592; all books</a>
+      </div>
+    </article>
+  </div>
+</Base>
+<script>
+  import '../scripts/covers';
+</script>
