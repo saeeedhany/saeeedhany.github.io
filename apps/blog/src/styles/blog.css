@@ -33,3 +33,11 @@ html { scrollbar-color: #2a2a2d transparent; }
 .row:focus-visible .min { color: var(--star); }
 .head .back-all { color: var(--fg); transition: color .3s; }
 .head .back-all:hover { color: var(--star); }
+@media (max-width: 860px) {
+  .wrap { padding: 7vh 22px 10vh; }
+  .row .line { grid-template-columns: 52px minmax(0, 1fr); }
+  .row .t { overflow-wrap: anywhere; }
+  .row .min { display: none; }
+  .row .more p { padding-left: 70px; }
+  .row[dir="rtl"] .more p { padding: 8px 70px 2px 0; }
+}

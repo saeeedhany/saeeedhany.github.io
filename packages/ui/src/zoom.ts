@@ -11,6 +11,7 @@ export function initZoom(selector: string): void {
   overlay.appendChild(big);
   document.body.appendChild(overlay);
   let from: HTMLImageElement | null = null;
+  const behind = () => [...document.body.children].filter((el): el is HTMLElement => el !== overlay && el instanceof HTMLElement);
 
   const open = (img: HTMLImageElement) => {
     from = img;
@@ -18,11 +19,15 @@ export function initZoom(selector: string): void {
     big.alt = img.alt;
     overlay.classList.add('on');
     overlay.setAttribute('aria-hidden', 'false');
+    overlay.tabIndex = -1;
+    behind().forEach((el) => (el.inert = true));
+    overlay.focus();
   };
   const close = () => {
     if (!overlay.classList.contains('on')) return;
     overlay.classList.remove('on');
     overlay.setAttribute('aria-hidden', 'true');
+    behind().forEach((el) => (el.inert = false));
     from?.focus();
   };
 
