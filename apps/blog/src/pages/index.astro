@@ -1,10 +1,15 @@
 ---
 import Base from '@saeed/ui/Base.astro';
 import Crumb from '@saeed/ui/Crumb.astro';
+import Row from '../components/Row.astro';
+import { getPosts } from '../lib/collection';
+import { byYear } from '../lib/posts';
 import '../styles/blog.css';
 const lede = 'Systems, C, the machine on my desk, and what I learn on the way. In English and in Arabic.';
+const groups = byYear(await getPosts());
 ---
 <Base title="Writing, Saeed" description={lede} canonical="https://blog.saeed.cool/">
+  <link slot="head" rel="alternate" type="application/rss+xml" title="Saeed ✰ / blog" href="/rss.xml" />
   <div class="wrap">
     <div class="top in">
       <Crumb here="blog" href="/" />
@@ -14,5 +19,22 @@ const lede = 'Systems, C, the machine on my desk, and what I learn on the way. I
       <h1>Writing</h1>
       <p>{lede}</p>
     </section>
+    <div class="filter in" style="animation-delay:.16s" id="filter" role="group" aria-label="language">
+      <span class="pill"></span>
+      <button type="button" class="on" data-f="all">all</button>
+      <button type="button" data-f="en">English</button>
+      <button type="button" data-f="ar" lang="ar">عربي</button>
+    </div>
+    <div id="list" class="in" style="animation-delay:.24s">
+      {groups.map((g) => (
+        <>
+          <div class="year mono" data-y={g.year}>{g.year}</div>
+          {g.posts.map((p) => <Row post={p} />)}
+        </>
+      ))}
+    </div>
   </div>
 </Base>
+<script>
+  import '../scripts/index';
+</script>
