@@ -133,7 +133,7 @@ class Store:
 def notify(cfg: Config, question: str, name: str | None) -> None:
     if not cfg.ntfy_url:
         return
-    body = question + (f", from {name}" if name else "")
+    body = question + (f"\n\nfrom {name}" if name else "")
     headers = {"Title": "New question"}
     if cfg.admin_url:
         headers["Click"] = cfg.admin_url
