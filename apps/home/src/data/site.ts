@@ -1,7 +1,7 @@
 export const GITHUB_USER = 'saeeedhany';
 export const BLOG_ORIGIN = 'https://blog.saeed.cool';
 export const BOOKS_ORIGIN = 'https://books.saeed.cool';
-export const INTRO = 'I write C, operating systems, and the small tools I live in. I build things to understand them.';
+export const INTRO = 'I build to understand.';
 
 export const SUBDOMAINS: readonly { name: string; href: string; line: string }[] = [
   { name: 'mnemo', href: 'https://mnemo.saeed.cool', line: 'a 3D atlas of the human nervous system' },

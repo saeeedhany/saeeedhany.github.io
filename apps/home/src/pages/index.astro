@@ -10,6 +10,7 @@ import Subdomains from '../components/Subdomains.astro';
 import LatestWriting from '../components/LatestWriting.astro';
 import Activity from '../components/Activity.astro';
 import Themes from '../components/Themes.astro';
+import { INTRO } from '../data/site';
 import '../styles/home.css';
 ---
 <Page>
@@ -19,7 +20,7 @@ import '../styles/home.css';
       <main>
         <div class="home">
           <Name />
-          <p class="lede in" style="animation-delay:.15s">I write C, operating systems, and <b>the small tools I live in</b>. I build things to understand them.</p>
+          <p class="lede in" style="animation-delay:.15s">{INTRO}</p>
           <Doors />
         </div>
         <AboutPanel />
