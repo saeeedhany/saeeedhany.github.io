@@ -1,12 +1,23 @@
 ---
-import { BLOG_ORIGIN, BOOKS_ORIGIN, GITHUB_USER } from '../data/site';
-const doors = [
-  { k: 'blog', w: 'Blog', d: 'systems, C, learning in public', href: `${BLOG_ORIGIN}/` },
-  { k: 'books', w: 'Books', d: 'what I read and what stayed', href: `${BOOKS_ORIGIN}/` },
-  { k: 'about', w: 'About', d: 'background, skills, current work', href: '#about', panel: 'about' },
-  { k: 'ask', w: 'Ask', d: 'anything, I answer here', href: '#ask', panel: 'ask' },
-  { k: 'work', w: 'Work', d: `github.com/${GITHUB_USER}`, href: `https://github.com/${GITHUB_USER}`, out: true },
+import { BLOG_ORIGIN, BOOKS_ORIGIN, GITHUB_USER, NOW } from '../data/site';
+import { latestPosts, WRITING_DIR } from '../data/posts';
+import { readingNow, BOOKS_DIR } from '../data/books';
+import { getAnswers } from '../data/answers';
+import { doorLines, type DoorKey } from '../scripts/previews';
+const lines = doorLines({
+  post: latestPosts(WRITING_DIR, 1)[0] ?? null,
+  book: readingNow(BOOKS_DIR),
+  answer: (await getAnswers())[0] ?? null,
+  now: NOW,
+});
+const doors: { k: DoorKey; w: string; href: string; panel?: string; out?: boolean }[] = [
+  { k: 'blog', w: 'Blog', href: `${BLOG_ORIGIN}/` },
+  { k: 'books', w: 'Books', href: `${BOOKS_ORIGIN}/` },
+  { k: 'about', w: 'About', href: '#about', panel: 'about' },
+  { k: 'ask', w: 'Ask', href: '#ask', panel: 'ask' },
+  { k: 'work', w: 'Work', href: `https://github.com/${GITHUB_USER}`, out: true },
 ];
+const rtl = (lang?: string) => (lang === 'ar' ? { lang: 'ar', dir: 'rtl' } : {});
 ---
 <ul class="doors">
   {doors.map((d, i) => (
@@ -14,7 +25,7 @@ const doors = [
       <a class="door in" style={`animation-delay:${(0.3 + i * 0.06).toFixed(2)}s`} href={d.href} data-k={d.k} data-panel={d.panel} aria-describedby={`d-${d.k}`}>
         <span class="n mono">{String(i + 1).padStart(2, '0')}</span>
         <span class="w">{d.w}{d.out && <sup>&#8599;</sup>}</span>
-        <span class:list={['d', { mono: d.out }]} id={`d-${d.k}`}>{d.d}</span>
+        <span class="d" id={`d-${d.k}`}><span class="k mono">{lines[d.k].k}</span><span class="v" {...rtl(lines[d.k].lang)}>{lines[d.k].v}</span></span>
       </a>
     </li>
   ))}

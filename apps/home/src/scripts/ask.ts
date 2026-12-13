@@ -1,6 +1,7 @@
 import { validateQuestion } from './question';
 import { isAnswer, renderAnswer } from './answers';
 import { API_URL } from '../data/api';
+import { askLine, paintLine } from './previews';
 
 const LINES = {
   sent: 'sent. if I answer it, it shows up here.',
@@ -86,6 +87,8 @@ export function initAsk(api: string): void {
     .then((data: unknown) => {
       const list = Array.isArray(data) ? data.filter(isAnswer) : [];
       qa.replaceChildren(...list.map(renderAnswer));
+      const line = document.getElementById('d-ask');
+      if (line) paintLine(line, askLine(list[0]?.question));
       open = true;
       q.disabled = false;
       who.disabled = false;

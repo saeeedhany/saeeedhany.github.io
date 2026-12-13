@@ -40,3 +40,18 @@ export function doorLines(x: {
     work: { k: 'github', v: FALLBACK.work },
   };
 }
+
+export function paintLine(el: HTMLElement, line: Line): void {
+  const k = el.querySelector<HTMLElement>('.k');
+  const v = el.querySelector<HTMLElement>('.v');
+  if (!k || !v) return;
+  k.textContent = line.k;
+  v.textContent = line.v;
+  if (line.lang) {
+    v.lang = line.lang;
+    v.dir = 'rtl';
+  } else {
+    v.removeAttribute('lang');
+    v.removeAttribute('dir');
+  }
+}

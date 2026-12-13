@@ -13,6 +13,7 @@ function showArt(k: string | null): void {
   }
   credit.textContent = text;
   credit.classList.toggle('on', !!k);
+  body.classList.toggle('showing', !!k);
 }
 
 function open(panel: string, from: HTMLElement): void {

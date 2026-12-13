@@ -1,7 +1,14 @@
 import { API_URL } from './api';
 import { isAnswer, type Answer } from '../scripts/answers';
 
-export async function getAnswers(): Promise<Answer[]> {
+let cached: Promise<Answer[]> | undefined;
+
+export function getAnswers(): Promise<Answer[]> {
+  cached ??= load();
+  return cached;
+}
+
+async function load(): Promise<Answer[]> {
   if (process.env.SAEED_OFFLINE) return [];
   try {
     const r = await fetch(`${API_URL}/answers`, { signal: AbortSignal.timeout(5000) });

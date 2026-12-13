@@ -7,7 +7,6 @@ import AboutPanel from '../components/AboutPanel.astro';
 import AskPanel from '../components/AskPanel.astro';
 import NowPlaying from '../components/NowPlaying.astro';
 import Subdomains from '../components/Subdomains.astro';
-import LatestWriting from '../components/LatestWriting.astro';
 import Activity from '../components/Activity.astro';
 import Themes from '../components/Themes.astro';
 import { INTRO } from '../data/site';
@@ -15,29 +14,33 @@ import '../styles/home.css';
 ---
 <Page>
   <div class="page">
-    <Art />
+    <header class="top">
+      <div class="ident">
+        <Name />
+        <p class="lede in" style="animation-delay:.15s">{INTRO}</p>
+      </div>
+      <Themes />
+    </header>
     <div class="stage">
       <main>
         <div class="home">
-          <Name />
-          <p class="lede in" style="animation-delay:.15s">{INTRO}</p>
           <Doors />
         </div>
         <AboutPanel />
         <AskPanel />
       </main>
       <aside class="in" style="animation-delay:.5s">
-        <NowPlaying />
+        <Art />
         <Subdomains />
-        <LatestWriting />
       </aside>
     </div>
     <footer>
       <div class="in" style="animation-delay:.6s"><Activity /></div>
-      <Themes />
+      <NowPlaying />
     </footer>
   </div>
 </Page>
 <script>
   import '../scripts/doors';
+  import '../scripts/fit';
 </script>
