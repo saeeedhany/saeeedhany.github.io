@@ -39,6 +39,32 @@ jobs:
       - name: Check internal links
         run: python3 scripts/check-links.py
 
+      - name: Build the new sites
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pnpm -C apps/home build
+          pnpm -C apps/blog build
+          pnpm -C apps/books build
+
+      - name: Check the new sites' links
+        run: |
+          python3 scripts/check-links.py apps/home/dist
+          python3 scripts/check-links.py apps/blog/dist
+          python3 scripts/check-links.py apps/books/dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blog
+          path: apps/blog/dist
+          include-hidden-files: true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: books
+          path: apps/books/dist
+          include-hidden-files: true
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -52,3 +78,32 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        site: [blog, books]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.site }}
+          path: site
+
+      - name: Push to ${{ matrix.site }}.saeed.cool
+        env:
+          KEY: ${{ matrix.site == 'blog' && secrets.BLOG_DEPLOY_KEY || secrets.BOOKS_DEPLOY_KEY }}
+          SITE: ${{ matrix.site }}
+        run: |
+          set -eu
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          cd site
+          test -f CNAME && test -f .nojekyll
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name=saeeedhany -c user.email=saeeedhany@users.noreply.github.com commit -qm "Publish ${GITHUB_SHA::7}"
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes" git push -qf "git@github.com:saeeedhany/$SITE.git" gh-pages
