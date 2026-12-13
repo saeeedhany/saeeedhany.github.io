@@ -352,7 +352,7 @@ class Admin(Handler):
     def end_headers(self):
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
-        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Referrer-Policy", "same-origin")
         super().end_headers()
 
     def same_origin(self) -> bool:
