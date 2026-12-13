@@ -8,6 +8,8 @@ import AskPanel from '../components/AskPanel.astro';
 import NowPlaying from '../components/NowPlaying.astro';
 import Subdomains from '../components/Subdomains.astro';
 import LatestWriting from '../components/LatestWriting.astro';
+import Activity from '../components/Activity.astro';
+import Themes from '../components/Themes.astro';
 import '../styles/home.css';
 ---
 <Page>
@@ -29,7 +31,10 @@ import '../styles/home.css';
         <LatestWriting />
       </aside>
     </div>
-    <footer></footer>
+    <footer>
+      <div class="in" style="animation-delay:.6s"><Activity /></div>
+      <Themes />
+    </footer>
   </div>
 </Page>
 <script>

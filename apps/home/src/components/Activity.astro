@@ -1,0 +1,29 @@
+---
+import { getContributions } from '../data/contributions';
+import { getLastCommit, relativeTime } from '../data/commit';
+import { GITHUB_USER } from '../data/site';
+const cal = await getContributions(GITHUB_USER);
+const commit = cal ? await getLastCommit(GITHUB_USER) : null;
+const lastDay = commit?.date.slice(0, 10);
+const firstRow = cal ? new Date(`${cal.days[0].date}T00:00:00Z`).getUTCDay() + 1 : 1;
+---
+{cal && (
+  <div class="act" id="act">
+    <div class="graph" id="graph" style={`--first:${firstRow}`}>
+      {cal.days.map((d, i) => (
+        <i class:list={[`l${d.level}`, { last: d.date === lastDay }]} data-date={d.date} data-count={d.count} style={`--c:${Math.floor((i + firstRow - 1) / 7)}`}></i>
+      ))}
+    </div>
+    <div class="caps mono">
+      <div class="graph-cap" id="graph-cap" data-idle={`<b>${cal.total.toLocaleString('en')}</b> contributions in the last year`} set:html={`<b>${cal.total.toLocaleString('en')}</b> contributions in the last year`}></div>
+      {commit && (
+        <a class="commit" id="commit" href={`https://github.com/${GITHUB_USER}/${commit.repo}/commit/${commit.sha}`}>
+          <span>{commit.repo}</span><span class="sha">{commit.sha}</span><b>{commit.message}</b><span class="ago">{relativeTime(commit.date, new Date())}</span>
+        </a>
+      )}
+    </div>
+  </div>
+)}
+<script>
+  import '../scripts/activity';
+</script>

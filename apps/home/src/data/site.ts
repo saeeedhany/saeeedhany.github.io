@@ -11,3 +11,5 @@ export const SUBDOMAINS: readonly { name: string; href: string; line: string }[]
   { name: 'seorg', href: 'https://seorg.saeed.cool', line: 'learn SEO step by step, 24 lessons' },
   { name: 'seopub', href: 'https://seopub.saeed.cool', line: 'publish SEO articles to Salla and Zid' },
 ];
+export const EMAIL = 'alsaeedalbasi0ny@gmail.com';
+export const X_URL = 'https://x.com/saeeedhany';

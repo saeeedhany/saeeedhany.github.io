@@ -1,0 +1,16 @@
+---
+import { THEMES } from '@saeed/ui/themes';
+import { EMAIL, GITHUB_USER, X_URL } from '../data/site';
+---
+<nav class="links mono in" style="animation-delay:.7s">
+  <span class="tname" id="tname">gold</span>
+  <div class="themes" id="themes">
+    {THEMES.map((t) => <button type="button" style={`--sw:${t.accent}`} data-t={t.id} aria-label={`${t.id} theme`} aria-pressed={t.id === 'gold' ? 'true' : 'false'}></button>)}
+  </div>
+  <a href={`https://github.com/${GITHUB_USER}`}>github</a>
+  <a href={X_URL}>x</a>
+  <a href={`mailto:${EMAIL}`}>email</a>
+</nav>
+<script>
+  import '../scripts/themes';
+</script>
