@@ -1,9 +1,20 @@
+---
+import { getAnswers } from '../data/answers';
+import { isArabic, metaLine } from '../scripts/answers';
+const answers = await getAnswers();
+const mark = (s: string) => (isArabic(s) ? { lang: 'ar', dir: 'rtl' } : {});
+---
 <section class="panel" id="ask" aria-label="ask me anything" hidden>
   <h2 class="mono"><button class="back" type="button" data-close aria-label="back">&#8592;</button>ask me anything</h2>
-  <div class="askbox"><textarea id="q" rows="1" maxlength="600" placeholder="What do you want to know?" aria-label="your question"></textarea></div>
-  <div class="askrow mono"><input id="who" placeholder="your name, if you want" maxlength="40" aria-label="your name" /><span><span id="left">600</span>&nbsp;&nbsp;<button class="send" id="send" type="button" disabled>send &#8629;</button></span></div>
-  <div class="sent mono" id="sent" role="status"></div>
-  <ul class="qa" id="qa"></ul>
+  <div class="askbox"><textarea id="q" rows="1" maxlength="600" placeholder="What do you want to know?" aria-label="your question" disabled></textarea></div>
+  <div class="askrow mono"><input id="who" placeholder="your name, if you want" maxlength="40" aria-label="your name" disabled /><span><span id="left">600</span>&nbsp;&nbsp;<button class="send" id="send" type="button" disabled>send &#8629;</button></span></div>
+  <input class="hp" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <div class="sent mono on closed" id="sent" role="status">questions are closed for a moment</div>
+  <ul class="qa" id="qa">
+    {answers.map((a) => (
+      <li><p class="q" {...mark(a.question)}>{a.question}</p><p class="a" {...mark(a.answer)}>{a.answer}</p><p class="m mono">{metaLine(a)}</p></li>
+    ))}
+  </ul>
 </section>
 <script>
   import '../scripts/ask';

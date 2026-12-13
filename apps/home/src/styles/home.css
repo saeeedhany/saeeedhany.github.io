@@ -197,3 +197,6 @@ footer { grid-column: 1 / -1; display: flex; justify-content: space-between; ali
   body.p-about, body.p-ask { overflow: hidden; }
   .panel { position: fixed; inset: 0; padding: 8vh 7vw; background: var(--bg); z-index: 30; }
 }
+.hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.qa .a { white-space: pre-line; }
+.qa [dir="rtl"] { text-align: right; }

@@ -1,27 +1,99 @@
 import { validateQuestion } from './question';
+import { isAnswer, renderAnswer } from './answers';
+import { API_URL } from '../data/api';
 
-export function initAsk(apiBase: string | undefined): void {
+const LINES = {
+  sent: 'sent. if I answer it, it shows up here.',
+  limit: "that's a lot of questions for one hour. try again later.",
+  failed: "couldn't send it. try again in a moment.",
+};
+
+async function get(url: string, ms = 5000): Promise<Response> {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try {
+    return await fetch(url, { signal: c.signal });
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+export function initAsk(api: string): void {
   const q = document.getElementById('q') as HTMLTextAreaElement;
+  const who = document.getElementById('who') as HTMLInputElement;
+  const hp = document.getElementById('website') as HTMLInputElement;
   const send = document.getElementById('send') as HTMLButtonElement;
   const left = document.getElementById('left')!;
   const sent = document.getElementById('sent')!;
-  const who = document.getElementById('who') as HTMLInputElement;
+  const qa = document.getElementById('qa')!;
+  let open = false;
+  let busy = false;
 
-  if (!apiBase) {
-    q.disabled = true;
-    who.disabled = true;
-    send.disabled = true;
-    sent.textContent = 'questions are closed for a moment';
-    sent.classList.add('on', 'closed');
-    return;
-  }
-
-  q.addEventListener('input', () => {
+  const fit = () => {
     q.style.height = 'auto';
     q.style.height = `${q.scrollHeight}px`;
     left.textContent = String(600 - q.value.length);
-    send.disabled = !validateQuestion(q.value).ok;
+  };
+  const ready = () => {
+    send.disabled = !open || busy || !validateQuestion(q.value).ok;
+  };
+  const say = (text: string, quiet = false) => {
+    sent.textContent = text;
+    sent.classList.add('on');
+    sent.classList.toggle('closed', quiet);
+  };
+
+  async function submit(): Promise<void> {
+    const v = validateQuestion(q.value);
+    if (!open || busy || !v.ok) return;
+    busy = true;
+    ready();
+    try {
+      const r = await fetch(`${api}/ask`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: v.text, name: who.value.trim(), website: hp.value }),
+      });
+      if (r.status === 201) {
+        q.value = '';
+        fit();
+        say(LINES.sent);
+      } else {
+        say(r.status === 429 ? LINES.limit : LINES.failed, true);
+      }
+    } catch {
+      say(LINES.failed, true);
+    } finally {
+      busy = false;
+      ready();
+    }
+  }
+
+  q.addEventListener('input', () => {
+    fit();
+    ready();
   });
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      submit();
+    }
+  });
+  send.addEventListener('click', submit);
+
+  get(`${api}/answers`)
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((data: unknown) => {
+      const list = Array.isArray(data) ? data.filter(isAnswer) : [];
+      qa.replaceChildren(...list.map(renderAnswer));
+      open = true;
+      q.disabled = false;
+      who.disabled = false;
+      sent.textContent = '';
+      sent.classList.remove('on', 'closed');
+      ready();
+    })
+    .catch(() => {});
 }
 
-initAsk(import.meta.env.PUBLIC_API_URL);
+initAsk(API_URL);
