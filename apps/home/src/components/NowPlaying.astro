@@ -1,0 +1,16 @@
+---
+import { getLastPlayed } from '../data/lastplayed';
+const t = await getLastPlayed();
+---
+<div class="np" id="np" data-state={t ? 'last' : 'none'}>
+  <div class="aside-cap">
+    <div class="cap mono"><span class="eq still" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="np-cap">last played</span></div>
+    <a class="mono" id="np-open" href={t?.url ?? 'https://open.spotify.com/'} class:list={{ off: !t }}>spotify &#8599;</a>
+  </div>
+  <div class="np-row" class:list={{ off: !t }}>
+    <div class="np-art">{t?.cover && <img src={t.cover} alt="" width="40" height="40" decoding="async" />}</div>
+    <div class="np-txt"><div class="np-t">{t?.title ?? ' '}</div><div class="np-a">{t?.artist ?? ' '}</div></div>
+    <button class="np-play off" id="np-play" type="button" aria-label="play a preview" tabindex="-1"><svg class="i-play" viewBox="0 0 10 12" width="8" height="10" aria-hidden="true"><path d="M0 0 L10 6 L0 12 Z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 10 12" width="8" height="10" aria-hidden="true"><path d="M0 0h3.4v12H0zM6.6 0H10v12H6.6z" fill="currentColor"/></svg></button>
+  </div>
+  <div class="np-line"><i id="np-bar"></i></div>
+</div>

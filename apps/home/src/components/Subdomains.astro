@@ -1,0 +1,18 @@
+---
+import { SUBDOMAINS } from '../data/site';
+---
+<div class="tree-wrap">
+  <div class="aside-cap"><div class="cap mono">also on this domain</div></div>
+  <div class="tree" id="tree">
+    <ul class="subs mono">
+      {SUBDOMAINS.map((s) => <li><a href={s.href} data-d={s.line}><span>{s.name}</span></a></li>)}
+    </ul>
+    <span></span>
+    <svg id="branches" aria-hidden="true"></svg>
+    <div class="root mono"><span class="node" id="node"></span>saeed.cool</div>
+  </div>
+  <p class="sub-d" id="sub-d" aria-live="polite"></p>
+</div>
+<script>
+  import '../scripts/tree';
+</script>

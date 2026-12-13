@@ -1,6 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, basename, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, basename, resolve } from 'node:path';
 
 export interface PostRef {
   slug: string;
@@ -9,7 +8,7 @@ export interface PostRef {
   lang: 'en' | 'ar';
 }
 
-export const WRITING_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../src/content/writing');
+export const WRITING_DIR = resolve(process.cwd(), '../../src/content/writing');
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {

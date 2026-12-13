@@ -81,3 +81,61 @@ body.p-about #about, body.p-ask #ask { opacity: 1; transform: none; pointer-even
 .panel[hidden] { display: none; }
 .panel h2 .back { background: none; border: 0; font: inherit; }
 .star:focus-visible, .door:focus-visible .w { outline: none; text-decoration: underline; text-decoration-color: var(--star); text-underline-offset: 6px; text-decoration-thickness: 1px; }
+aside { display: flex; flex-direction: column; justify-content: space-between; gap: 2.6vh; padding-top: calc(clamp(30px, 3vw, 40px) * .135); padding-bottom: calc(clamp(32px, 4vw, 50px) * .16); }
+.cap { font-size: 11px; color: var(--faint); letter-spacing: .08em; margin-bottom: 16px; }
+.tree-wrap { position: relative; }
+.tree { position: relative; display: grid; grid-template-columns: auto 70px auto; align-items: center; justify-content: start; }
+.subs { list-style: none; text-align: right; }
+.subs a { display: block; height: 27px; line-height: 27px; padding-left: 24px; font-size: 14px; color: var(--dim); transition: color .35s; }
+.subs a span { display: inline-block; line-height: 1; transition: transform .45s var(--ease); }
+.subs a:hover, .subs a.on { color: var(--fg); }
+.subs a:hover span { transform: translateX(-4px); }
+.tree svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tree path { fill: none; stroke: #34343a; stroke-width: 1; transition: stroke .35s, opacity .35s; }
+.tree path.drawn { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 1.1s var(--ease) forwards; }
+.tree path.on { stroke: var(--star); }
+.tree.hovering path:not(.on) { opacity: .3; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.root { font-size: 14px; color: var(--fg); white-space: nowrap; display: flex; align-items: baseline; }
+.node { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--star); margin-right: 2px; transition: box-shadow .4s, background .4s; }
+.tree.hovering .node { box-shadow: 0 0 0 4px color-mix(in oklab, var(--star) 18%, transparent); }
+.sub-d { position: absolute; left: 0; top: 100%; width: 300px; margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: var(--dim); text-align: left; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.aside-cap { display: flex; justify-content: space-between; align-items: baseline; }
+.aside-cap a { font-size: 11px; color: var(--faint); transition: color .3s; }
+.aside-cap a:hover { color: var(--fg); }
+
+.posts { list-style: none; border-top: 1px solid var(--line); }
+.posts a { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.posts .dt { font-size: 11px; color: var(--faint); transition: color .3s; }
+.posts .tt { font-size: 14px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .3s, transform .45s var(--ease); }
+.posts a[dir="rtl"] .tt { font-size: 14.5px; }
+.posts a[dir="rtl"] .dt { text-align: right; }
+.posts a:hover .tt { color: var(--fg); transform: translateX(3px); }
+.posts a[dir="rtl"]:hover .tt { transform: translateX(-3px); }
+.posts a:hover .dt { color: var(--star); }
+.np { position: relative; }
+.np .cap { display: flex; align-items: center; gap: 9px; }
+.np-row { display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; }
+.np-art { width: 40px; height: 40px; border-radius: 4px; overflow: hidden; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .95); }
+.np-art img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.np-txt { min-width: 0; }
+.np-t { font-size: 14px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.np-a { font-size: 12.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
+.np-play { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #2a2a2e; background: none; color: var(--dim); display: grid; place-items: center; cursor: pointer; transition: border-color .3s, color .3s, transform .4s var(--ease); }
+.np-play svg { grid-area: 1 / 1; transition: opacity .3s, transform .4s var(--ease); }
+.np-play .i-play { transform: translateX(1px); }
+.np-play .i-pause { opacity: 0; transform: scale(.6); }
+.np-play.on .i-play { opacity: 0; transform: scale(.6); }
+.np-play.on .i-pause { opacity: 1; transform: none; }
+.np-play:hover, .np-play.on { border-color: color-mix(in oklab, var(--star) 55%, transparent); color: var(--star); }
+.np-play:hover { transform: scale(1.06); }
+.np-line { height: 1px; background: var(--line); margin-top: 14px; position: relative; }
+.np-line i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: color-mix(in oklab, var(--star) 70%, transparent); transition: width 1s linear; }
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 8px; }
+.eq i { width: 2px; background: var(--star); border-radius: 1px; height: 30%; animation: eq 1s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-duration: .8s; animation-delay: -.3s; }
+.eq i:nth-child(3) { animation-duration: 1.15s; animation-delay: -.6s; }
+.eq i:nth-child(4) { animation-duration: .9s; animation-delay: -.15s; }
+@keyframes eq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+.eq.still i { animation: none; height: 30%; }
+.np .off { visibility: hidden; }

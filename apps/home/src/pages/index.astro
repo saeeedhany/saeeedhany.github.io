@@ -5,6 +5,9 @@ import Doors from '../components/Doors.astro';
 import Art from '../components/Art.astro';
 import AboutPanel from '../components/AboutPanel.astro';
 import AskPanel from '../components/AskPanel.astro';
+import NowPlaying from '../components/NowPlaying.astro';
+import Subdomains from '../components/Subdomains.astro';
+import LatestWriting from '../components/LatestWriting.astro';
 import '../styles/home.css';
 ---
 <Page>
@@ -20,7 +23,11 @@ import '../styles/home.css';
         <AboutPanel />
         <AskPanel />
       </main>
-      <aside class="in" style="animation-delay:.5s"></aside>
+      <aside class="in" style="animation-delay:.5s">
+        <NowPlaying />
+        <Subdomains />
+        <LatestWriting />
+      </aside>
     </div>
     <footer></footer>
   </div>
