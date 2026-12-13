@@ -35,12 +35,12 @@ main { position: relative; display: flex; }
 .door .n { font-size: 11px; color: var(--faint); transition: color .4s; }
 .door .w { font-size: 1em; font-weight: 300; letter-spacing: -.035em; line-height: 1; transition: transform .5s var(--ease), opacity .4s, color .4s; display: inline-block; white-space: nowrap; }
 .door .w sup { font-size: .3em; font-weight: 400; color: var(--dim); margin-left: .25em; vertical-align: .9em; letter-spacing: 0; transition: color .4s, transform .5s var(--ease); display: inline-block; }
-.door:hover .w sup { color: var(--star); transform: translate(2px, -2px); }
+.door:hover .w sup, .door:focus-visible .w sup { color: var(--star); transform: translate(2px, -2px); }
 .door .d { position: absolute; left: calc(100% + 18px); bottom: .42em; pointer-events: none; font-size: 13px; color: var(--dim); opacity: 0; transform: translateX(-6px); transition: opacity .45s var(--ease), transform .45s var(--ease); white-space: nowrap; }
-.doors:has(.door:hover) .door .w { opacity: .28; }
+.doors:has(.door:hover, .door:focus-visible) .door .w { opacity: .28; }
 .door:hover .w, .door:focus-visible .w { opacity: 1 !important; transform: translateX(8px); }
 .door:hover .d, .door:focus-visible .d { opacity: 1; transform: none; }
-.door:hover .n { color: var(--star); }
+.door:hover .n, .door:focus-visible .n { color: var(--star); }
 
 .door:focus-visible { outline: none; }
 .art { position: absolute; z-index: 0; left: 30%; right: calc(340px + 4vw + clamp(28px, 6vw, 96px)); top: 50%; height: 60vh; transform: translateY(-58%); pointer-events: none; }
@@ -79,6 +79,7 @@ body.p-about #about, body.p-ask #ask { opacity: 1; transform: none; pointer-even
 .qa .a { font-size: 14px; color: var(--dim); line-height: 1.65; margin-top: 8px; }
 .qa .m { font-size: 10.5px; color: var(--faint); margin-top: 8px; }
 .panel[hidden] { display: none; }
+body.p-about .stage, body.p-ask .stage { z-index: 2; }
 .panel h2 .back { background: none; border: 0; font: inherit; }
 .star:focus-visible, .door:focus-visible .w { outline: none; text-decoration: underline; text-decoration-color: var(--star); text-underline-offset: 6px; text-decoration-thickness: 1px; }
 aside { display: flex; flex-direction: column; justify-content: space-between; gap: 2.6vh; padding-top: calc(clamp(30px, 3vw, 40px) * .135); padding-bottom: calc(clamp(32px, 4vw, 50px) * .16); }
@@ -152,7 +153,9 @@ footer { grid-column: 1 / -1; display: flex; justify-content: space-between; ali
 .commit { position: absolute; top: 0; display: flex; gap: 12px; white-space: nowrap; color: var(--dim); transform: translateX(-100%); opacity: 0; transition: opacity .6s var(--ease); }
 .commit.on { opacity: 1; }
 .commit .sha { color: var(--faint); transition: color .3s; }
-.commit b { color: var(--fg); font-weight: 400; }
+.commit b { color: var(--fg); font-weight: 400; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.commit > * { flex-shrink: 0; }
+.commit > b { flex-shrink: 1; }
 .commit:hover .sha { color: var(--star); }
 .commit .ago { color: var(--faint); }
 .graph-cap { position: absolute; left: 0; top: 0; color: var(--dim); }
@@ -190,6 +193,7 @@ footer { grid-column: 1 / -1; display: flex; justify-content: space-between; ali
   .graph { grid-template-rows: repeat(7, 5px); gap: 1.5px; }
   .graph i { width: 5px; height: 5px; border-radius: 1px; }
   .caps { height: 40px; }
-  .commit { top: 20px; left: 0 !important; transform: none; }
+  .commit { top: 20px; left: 0 !important; transform: none; max-width: 100% !important; }
+  body.p-about, body.p-ask { overflow: hidden; }
   .panel { position: fixed; inset: 0; padding: 8vh 7vw; background: var(--bg); z-index: 30; }
 }

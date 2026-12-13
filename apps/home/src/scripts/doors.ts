@@ -1,6 +1,7 @@
 const art = [...document.querySelectorAll<HTMLImageElement>('.art img')];
 const credit = document.getElementById('credit')!;
 const body = document.body;
+const home = document.querySelector<HTMLElement>('.home')!;
 let opener: HTMLElement | null = null;
 
 function showArt(k: string | null): void {
@@ -19,14 +20,20 @@ function open(panel: string, from: HTMLElement): void {
   showArt(null);
   const el = document.getElementById(panel)!;
   el.hidden = false;
+  home.inert = true;
   requestAnimationFrame(() => body.classList.add(`p-${panel}`));
-  setTimeout(() => (panel === 'ask' ? document.getElementById('q') : el.querySelector<HTMLElement>('[data-close]'))?.focus(), 500);
+  setTimeout(() => {
+    if (!body.classList.contains(`p-${panel}`)) return;
+    const q = document.getElementById('q') as HTMLTextAreaElement | null;
+    (panel === 'ask' && q && !q.disabled ? q : el.querySelector<HTMLElement>('[data-close]'))?.focus();
+  }, 500);
 }
 
 function close(): void {
   const panel = ['about', 'ask'].find((p) => body.classList.contains(`p-${p}`));
   if (!panel) return;
   body.classList.remove(`p-${panel}`);
+  home.inert = false;
   setTimeout(() => {
     if (!body.classList.contains(`p-${panel}`)) document.getElementById(panel)!.hidden = true;
   }, 500);

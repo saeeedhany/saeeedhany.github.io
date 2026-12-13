@@ -23,7 +23,10 @@ export function placeCommit(): void {
   if (!act || !commit) return;
   const a = act.getBoundingClientRect();
   const target = last ? last.getBoundingClientRect() : graph!.lastElementChild!.getBoundingClientRect();
-  commit.style.left = `${target.left + target.width / 2 - a.left + 6}px`;
+  const right = target.left + target.width / 2 - a.left + 6;
+  commit.style.left = `${right}px`;
+  const capRight = cap ? cap.getBoundingClientRect().right - a.left : 0;
+  commit.style.maxWidth = `${Math.max(0, right - capRight - 24)}px`;
 }
 
 if (commit) {

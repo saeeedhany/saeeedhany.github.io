@@ -8,6 +8,6 @@ const art = [
 ];
 ---
 <div class="art" aria-hidden="true">
-  {art.map((a) => <img data-k={a.k} data-credit={a.credit} class:list={{ true: a.true }} src={`/art/${a.k}.jpg`} alt="" decoding="async" />)}
+  {art.map((a) => <img data-k={a.k} data-credit={a.credit} class:list={{ true: a.true }} src={`/art/${a.k}.jpg`} alt="" loading="lazy" decoding="async" />)}
   <div class="credit mono" id="credit"></div>
 </div>
