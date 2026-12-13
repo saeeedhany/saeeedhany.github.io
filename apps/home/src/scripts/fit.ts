@@ -3,7 +3,11 @@ const np = document.getElementById('np');
 
 function fit(): void {
   if (!graph || !np) return;
-  np.style.height = innerWidth > 960 && np.dataset.state !== 'none' ? `${graph.getBoundingClientRect().height}px` : '';
+  const on = innerWidth > 960 && np.dataset.state !== 'none';
+  const h = graph.getBoundingClientRect().height;
+  np.style.height = on ? `${h}px` : '';
+  if (on) np.style.setProperty('--h', `${h}px`);
+  else np.style.removeProperty('--h');
 }
 
 if (graph && np) {

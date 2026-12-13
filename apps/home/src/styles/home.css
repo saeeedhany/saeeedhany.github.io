@@ -114,11 +114,12 @@ body.showing .tree-wrap { opacity: 0; }
 .aside-cap a { font-size: 11px; color: var(--faint); transition: color .3s; }
 .aside-cap a:hover { color: var(--fg); }
 
-.np { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+.np { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; --cover: clamp(32px, calc(var(--h, 92px) - 36px), 52px); }
+.np .cap { margin-bottom: 0; }
 .np[data-state="none"] { display: none; }
 .np .cap { display: flex; align-items: center; gap: 9px; }
-.np-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; align-items: center; }
-.np-art { width: 52px; height: 52px; border-radius: 4px; overflow: hidden; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .95); }
+.np-row { display: grid; grid-template-columns: var(--cover) minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.np-art { width: var(--cover); height: var(--cover); border-radius: 4px; overflow: hidden; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .95); }
 .np-art img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .np-txt { min-width: 0; }
 .np-t { font-size: 14px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
