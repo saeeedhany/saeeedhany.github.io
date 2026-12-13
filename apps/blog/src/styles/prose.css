@@ -32,3 +32,17 @@
 .prose figure img:focus-visible { outline: 1px solid var(--star); outline-offset: 4px; }
 .end a { max-width: 32ch; }
 .end a:not([data-back]) { text-align: end; }
+@media (max-width: 860px) {
+  .prose figure { margin-left: 0; margin-right: 0; }
+  .prose figcaption { padding: 0; }
+  .row .line { grid-template-columns: 52px 1fr; }
+  .row .min { display: none; }
+  .row .more p { padding-left: 70px; }
+}
+@media (max-width: 860px) {
+  .wrap { padding: 7vh 22px 10vh; }
+  .row .line { grid-template-columns: 52px minmax(0, 1fr); }
+  .row .t { overflow-wrap: anywhere; }
+  .end { flex-direction: column; }
+  .end a, .end a:not([data-back]) { max-width: none; text-align: start; }
+}

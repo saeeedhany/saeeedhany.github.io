@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://blog.saeed.cool/sitemap.xml

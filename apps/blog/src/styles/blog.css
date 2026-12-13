@@ -31,3 +31,5 @@ html { scrollbar-color: #2a2a2d transparent; }
 .row:focus-visible .t { transform: translateX(4px); }
 .row[dir="rtl"]:focus-visible .t { transform: translateX(-4px); }
 .row:focus-visible .min { color: var(--star); }
+.head .back-all { color: var(--fg); transition: color .3s; }
+.head .back-all:hover { color: var(--star); }

@@ -6,6 +6,7 @@ from pathlib import Path
 
 DASHES = re.compile("[–—]")
 SKIP = {"script", "style", "code", "pre"}
+ATTRS = {"alt", "title", "placeholder", "aria-label", "content"}
 
 
 class Text(HTMLParser):
@@ -17,6 +18,9 @@ class Text(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag in SKIP:
             self.depth += 1
+        for name, value in attrs:
+            if value and (name in ATTRS or name.startswith("data-")) and DASHES.search(value):
+                self.hits.append((self.getpos()[0], f"{name}={value.strip()}"))
 
     def handle_endtag(self, tag):
         if tag in SKIP and self.depth:
