@@ -4,11 +4,10 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'astro.config.mjs'
       - 'package.json'
       - 'pnpm-lock.yaml'
-      - 'src/**'
-      - 'public/**'
+      - 'apps/**'
+      - 'packages/**'
       - 'scripts/**'
       - '.github/workflows/validate-site.yml'
 
@@ -37,18 +36,18 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
 
-          sitemap = Path("dist/sitemap.xml")
-          robots = Path("dist/robots.txt")
-          assert sitemap.is_file(), "dist/sitemap.xml was not generated"
-          assert robots.is_file(), "dist/robots.txt was not copied to the build"
-          root = ET.parse(sitemap).getroot()
           namespace = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-          urls = [node.text for node in root.findall("sm:url/sm:loc", namespace)]
-          assert urls, "sitemap has no URLs"
-          assert all(url.startswith("https://saeed.cool/") for url in urls), "sitemap contains a non-canonical host"
-          assert "https://saeed.cool/" in urls, "homepage missing from sitemap"
-          assert "https://saeed.cool/sitemap.xml" in robots.read_text(), "robots.txt does not reference the sitemap"
-          print(f"Validated {len(urls)} canonical sitemap URLs and robots.txt")
+          for app, host in [("home", "https://saeed.cool/"), ("blog", "https://blog.saeed.cool/"), ("books", "https://books.saeed.cool/")]:
+              sitemap = Path(f"apps/{app}/dist/sitemap.xml")
+              robots = Path(f"apps/{app}/dist/robots.txt")
+              assert sitemap.is_file(), f"{sitemap} was not generated"
+              assert robots.is_file(), f"{robots} was not copied to the build"
+              urls = [node.text for node in ET.parse(sitemap).getroot().findall("sm:url/sm:loc", namespace)]
+              assert urls, f"{app} sitemap has no URLs"
+              assert all(url.startswith(host) for url in urls), f"{app} sitemap contains a foreign host"
+              assert host in urls, f"{app} home page missing from its sitemap"
+              assert f"{host}sitemap.xml" in robots.read_text(), f"{app} robots.txt does not reference its sitemap"
+              print(f"{app}: {len(urls)} sitemap URLs and robots.txt are valid")
           PY
 
-      - run: python3 scripts/check-links.py
+      - run: pnpm check
