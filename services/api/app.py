@@ -2,6 +2,7 @@ import hashlib
 import html
 import json
 import os
+import re
 import secrets
 import sqlite3
 import threading
@@ -28,7 +29,22 @@ CREATE TABLE IF NOT EXISTS questions (
   who TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS visits (
+  day TEXT NOT NULL,
+  who TEXT NOT NULL,
+  number INTEGER NOT NULL,
+  country TEXT,
+  at TEXT NOT NULL,
+  PRIMARY KEY (day, who)
+);
 """
+
+COUNTRY = re.compile(r"^[A-Z]{2}$")
+
+
+def country_code(raw) -> str | None:
+    c = (raw or "").strip().upper()
+    return c if COUNTRY.match(c) and c != "XX" else None
 
 
 @dataclass
@@ -96,6 +112,50 @@ class Store:
                 return False
             self.add(question, name, who)
             return True
+
+    def visit(self, ip: str, country: str | None, now: datetime | None = None) -> dict:
+        now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+        day = now.date().isoformat()
+        at = now.isoformat(timespec="seconds")
+        with self.lock, self.db() as c:
+            meta = dict(c.execute("SELECT k, v FROM meta WHERE k IN ('salt_day', 'day_salt', 'total', 'last', 'before')").fetchall())
+            last = json.loads(meta["last"]) if meta.get("last") else None
+            before = json.loads(meta["before"]) if meta.get("before") else None
+            salt = meta.get("day_salt")
+            if meta.get("salt_day") != day or not salt:
+                salt = secrets.token_hex(16)
+                c.execute("DELETE FROM visits WHERE day <> ?", (day,))
+                c.execute("INSERT OR REPLACE INTO meta (k, v) VALUES ('salt_day', ?), ('day_salt', ?)", (day, salt))
+                for v in (last, before):
+                    if v:
+                        v["who"] = None
+            me = hashlib.sha256((salt + ip).encode()).hexdigest()
+            row = c.execute("SELECT number FROM visits WHERE day = ? AND who = ?", (day, me)).fetchone()
+            if row:
+                number = row[0]
+            else:
+                number = int(meta.get("total") or 0) + 1
+                c.execute("INSERT OR REPLACE INTO meta (k, v) VALUES ('total', ?)", (str(number),))
+                c.execute("INSERT INTO visits (day, who, number, country, at) VALUES (?, ?, ?, ?, ?)", (day, me, number, country, at))
+            if last and last.get("who") == me:
+                prev = before
+            else:
+                prev = last
+                before = last
+            last = {"who": me, "country": country, "at": at}
+            c.execute(
+                "INSERT OR REPLACE INTO meta (k, v) VALUES ('last', ?), ('before', ?)",
+                (json.dumps(last), json.dumps(before) if before else None),
+            )
+            today, countries = c.execute(
+                "SELECT COUNT(*), COUNT(DISTINCT country) FROM visits WHERE day = ?", (day,)
+            ).fetchone()
+        return {
+            "number": number,
+            "today": today,
+            "countries": countries,
+            "prev": {"country": prev["country"], "at": prev["at"]} if prev else None,
+        }
 
     def answers(self) -> list[dict]:
         with self.db() as c:
@@ -250,9 +310,13 @@ class Public(Handler):
             return self.send(200, self.store.answers(), self.cors() | {"Cache-Control": "public, max-age=30"})
         self.send(404, {"error": "not found"}, self.cors())
 
+    def country(self) -> str | None:
+        return country_code(self.headers.get("CF-IPCountry")) if self.cfg.trust_cf else None
+
     @guarded
     def do_POST(self):
-        if self.path.split("?", 1)[0] != "/ask":
+        path = self.path.split("?", 1)[0]
+        if path not in ("/ask", "/visit"):
             return self.send(404, {"error": "not found"}, self.cors())
         origin = self.headers.get("Origin")
         if origin and origin not in self.cfg.origins:
@@ -264,6 +328,8 @@ class Public(Handler):
         raw = self.body()
         if raw is None:
             return self.send(413, {"error": "big"}, self.cors())
+        if path == "/visit":
+            return self.send(200, self.store.visit(self.ip(), self.country()), self.cors() | {"Cache-Control": "no-store"})
         try:
             data = json.loads(raw.decode() or "null")
         except (ValueError, UnicodeDecodeError):
