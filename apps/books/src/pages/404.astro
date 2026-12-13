@@ -1,0 +1,16 @@
+---
+import Base from '@saeed/ui/Base.astro';
+import Crumb from '@saeed/ui/Crumb.astro';
+import '../styles/books.css';
+---
+<Base title="Not on the shelf, Saeed" description="This page does not exist.">
+  <div class="wrap">
+    <div class="top in">
+      <Crumb here="books" href="/" />
+    </div>
+    <section class="lost in" style="animation-delay:.08s">
+      <h1>Not on the shelf.</h1>
+      <p><a href="/">all books &#8594;</a></p>
+    </section>
+  </div>
+</Base>

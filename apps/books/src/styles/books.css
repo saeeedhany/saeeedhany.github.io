@@ -42,3 +42,15 @@ html { scrollbar-color: #2a2a2d transparent; }
 .dots b { color: var(--dim); font-weight: 400; transition: color .4s; }
 .book:hover .dots b, .book:focus-visible .dots b { color: var(--star); }
 .st-reading { color: var(--star); }
+.lost h1 { font-size: clamp(34px, 4.4vw, 50px); font-weight: 300; letter-spacing: -.035em; line-height: 1.08; }
+.lost p { margin-top: 22px; font-size: 14px; }
+.lost a { color: var(--dim); transition: color .3s; }
+.lost a:hover, .lost a:focus-visible { color: var(--fg); }
+@media (max-width: 860px) {
+  .wrap { padding: 7vh 22px 10vh; }
+  .top { margin-bottom: 7vh; }
+  .now { grid-template-columns: 96px minmax(0, 1fr); gap: 22px; }
+  .bar { margin: 5vh 0 3.5vh; }
+  .legend { display: none; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 20px; }
+}

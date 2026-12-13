@@ -7,7 +7,7 @@ import '../styles/base.css';
 interface Props {
   title: string;
   description: string;
-  canonical: string;
+  canonical?: string;
   lang?: 'en' | 'ar';
   dir?: 'ltr' | 'rtl';
 }
@@ -20,7 +20,7 @@ const { title, description, canonical, lang = 'en', dir = 'ltr' } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0a0a0b" />
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {canonical && <link rel="canonical" href={canonical} />}
     <title>{title}</title>
     <ThemeBoot />
     <slot name="head" />

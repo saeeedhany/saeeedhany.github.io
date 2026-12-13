@@ -23,3 +23,10 @@
 .tags span { font-size: 11px; font-family: "Geist Mono", monospace; color: var(--dim); border: 1px solid var(--line); padding: 4px 10px; border-radius: 99px; }
 .back { display: inline-block; margin-top: 10vh; font-size: 13px; color: var(--dim); transition: color .3s; }
 .back:hover, .back:focus-visible { color: var(--fg); }
+@media (max-width: 860px) {
+  .page { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .page .side { position: static; max-width: 180px; }
+  .rec-note { padding: 18px 20px; }
+  .prose { font-size: 16.5px; }
+  .prose pre { overflow-x: auto; }
+}
