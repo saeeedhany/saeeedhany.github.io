@@ -1,5 +1,6 @@
 import hashlib
 import html
+import ipaddress
 import json
 import os
 import re
@@ -42,6 +43,18 @@ CREATE TABLE IF NOT EXISTS visits (
 COUNTRY = re.compile(r"^[A-Z]{2}$")
 
 
+def visitor_key(ip: str) -> str:
+    try:
+        a = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if a.version == 6:
+        if a.ipv4_mapped:
+            return str(a.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{a}/64", strict=False))
+    return str(a)
+
+
 def country_code(raw) -> str | None:
     c = (raw or "").strip().upper()
     return c if COUNTRY.match(c) and c != "XX" else None
@@ -80,6 +93,8 @@ class Store:
     def __init__(self, path: str):
         self.path = path
         self.lock = threading.Lock()
+        self.day_salt: str | None = None
+        self.salt_day: str | None = None
         with self.db() as c:
             c.executescript(SCHEMA)
             if not c.execute("SELECT v FROM meta WHERE k = 'salt'").fetchone():
@@ -118,18 +133,17 @@ class Store:
         day = now.date().isoformat()
         at = now.isoformat(timespec="seconds")
         with self.lock, self.db() as c:
-            meta = dict(c.execute("SELECT k, v FROM meta WHERE k IN ('salt_day', 'day_salt', 'total', 'last', 'before')").fetchall())
+            meta = dict(c.execute("SELECT k, v FROM meta WHERE k IN ('total', 'last', 'before')").fetchall())
             last = json.loads(meta["last"]) if meta.get("last") else None
             before = json.loads(meta["before"]) if meta.get("before") else None
-            salt = meta.get("day_salt")
-            if meta.get("salt_day") != day or not salt:
-                salt = secrets.token_hex(16)
+            if self.salt_day != day or not self.day_salt:
+                self.day_salt, self.salt_day = secrets.token_hex(32), day
                 c.execute("DELETE FROM visits WHERE day <> ?", (day,))
-                c.execute("INSERT OR REPLACE INTO meta (k, v) VALUES ('salt_day', ?), ('day_salt', ?)", (day, salt))
+                c.execute("DELETE FROM meta WHERE k IN ('day_salt', 'salt_day')")
                 for v in (last, before):
-                    if v:
+                    if v and v.get("day") != day:
                         v["who"] = None
-            me = hashlib.sha256((salt + ip).encode()).hexdigest()
+            me = hashlib.sha256((self.day_salt + visitor_key(ip)).encode()).hexdigest()
             row = c.execute("SELECT number FROM visits WHERE day = ? AND who = ?", (day, me)).fetchone()
             if row:
                 number = row[0]
@@ -142,7 +156,7 @@ class Store:
             else:
                 prev = last
                 before = last
-            last = {"who": me, "country": country, "at": at}
+            last = {"who": me, "day": day, "country": country, "at": at}
             c.execute(
                 "INSERT OR REPLACE INTO meta (k, v) VALUES ('last', ?), ('before', ?)",
                 (json.dumps(last), json.dumps(before) if before else None),
