@@ -10,7 +10,7 @@ const { book } = Astro.props;
 const meta = cardMeta(book);
 ---
 <a class="book" href={`/${book.slug}/`} data-s={book.status}>
-  <Cover book={book} />
+  <div class="frame"><Cover book={book} /></div>
   <div class="t">{book.title}{book.recommended && <span class="rec" aria-label="recommended">&#10032;</span>}</div>
   <div class="a">{book.author}</div>
   <div class="m mono">

@@ -7,7 +7,7 @@ rating: 5
 tags: ["os", "systems", "cs"]
 category: technical
 description: "The best freely available OS textbook. Virtualization, concurrency, persistence, explained with clarity."
-takeaway: "So far: A much clearer picture of what the kernel actually does when your code runs. The physical reality of scheduling, memory management, and I/O is no longer abstract to me."
+takeaway: "So far, a much clearer picture of what the kernel actually does when your code runs. The physical reality of scheduling, memory management, and I/O is no longer abstract to me."
 ---
 
 This is the book I wish I had found earlier. It's available for free online, which somehow makes people underestimate it. Don't.

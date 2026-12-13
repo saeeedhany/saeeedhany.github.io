@@ -9,5 +9,5 @@ button, input, textarea { font: inherit; color: inherit; }
 .in { opacity: 0; transform: translateY(8px); animation: in .9s var(--ease) forwards; }
 @keyframes in { to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
 }

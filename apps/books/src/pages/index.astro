@@ -18,7 +18,8 @@ const tabs = ['all', 'read', 'reading', 'want'] as const;
       <span class="count mono">{pad2(books.length)} books</span>
     </div>
     {now && (
-      <a class="now in" style="animation-delay:.08s" href={`/${now.slug}/`}>
+      <div class="feature in" style="animation-delay:.08s">
+      <a class="now" href={`/${now.slug}/`}>
         <Cover book={now} eager />
         <div>
           <div class="cap mono">reading now</div>
@@ -27,6 +28,7 @@ const tabs = ['all', 'read', 'reading', 'want'] as const;
           {now.description && <p class="desc">{now.description}</p>}
         </div>
       </a>
+      </div>
     )}
     <div class:list={['bar in', { first: !now }]} style="animation-delay:.16s">
       <div class="filter" id="filter" role="group" aria-label="status">

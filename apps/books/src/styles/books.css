@@ -5,14 +5,15 @@ html { scrollbar-color: #2a2a2d transparent; }
 .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10vh; }
 .count { font-size: 12px; color: var(--dim); }
 
-.cover { position: relative; aspect-ratio: 2 / 3; border-radius: 3px 5px 5px 3px; overflow: hidden; background: #161618; box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 18px 40px -18px rgba(0,0,0,.9), 0 2px 6px rgba(0,0,0,.5); transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
-.cover img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(.92) brightness(.93); transition: filter .5s; }
+.cover { position: relative; aspect-ratio: 2 / 3; flex: none; border-radius: 3px 5px 5px 3px; overflow: hidden; background: #161618; box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 18px 40px -18px rgba(0,0,0,.9), 0 2px 6px rgba(0,0,0,.5); transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
+.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.35) 0, rgba(255,255,255,.08) 2.5%, rgba(0,0,0,.08) 5%, transparent 9%), linear-gradient(180deg, rgba(255,255,255,.05), transparent 30%); pointer-events: none; }
 .cover .ct { display: none; }
 .cover.blank { display: flex; align-items: flex-end; padding: 14% 12%; background: linear-gradient(160deg, #1c1c1f, #121214); }
 .cover.blank .ct { display: block; font-size: 13px; line-height: 1.35; color: var(--dim); overflow-wrap: anywhere; }
 
-.now { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 40px; align-items: end; padding-bottom: 7vh; border-bottom: 1px solid var(--line); }
+.feature { padding-bottom: 7vh; border-bottom: 1px solid var(--line); }
+.now { display: grid; width: fit-content; max-width: 100%; grid-template-columns: 150px minmax(0, 1fr); gap: 40px; align-items: end; }
 .now .cap { font-size: 11px; color: var(--star); letter-spacing: .06em; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
 .now .cap::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--star); animation: breathe 3s ease-in-out infinite; }
 @keyframes breathe { 50% { opacity: .3; } }
@@ -20,7 +21,6 @@ html { scrollbar-color: #2a2a2d transparent; }
 .now .by { margin-top: 10px; color: var(--dim); font-size: 15px; }
 .now .desc { margin-top: 18px; color: var(--dim); font-size: 14.5px; line-height: 1.6; max-width: 52ch; }
 .now:hover .cover, .now:focus-visible .cover { transform: translateY(-4px) rotate(-.6deg); }
-.now:hover .cover img, .now:focus-visible .cover img { filter: none; }
 
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 6vh 0 4vh; }
 .bar.first { margin-top: 0; }
@@ -28,12 +28,14 @@ html { scrollbar-color: #2a2a2d transparent; }
 .legend { font-size: 12px; color: var(--dim); }
 .legend b { color: var(--star); font-weight: 400; }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 48px 36px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 48px 36px; align-items: start; }
+.frame { aspect-ratio: 2 / 3; display: flex; align-items: flex-end; justify-content: center; }
+.frame .cover { width: 100%; }
+.frame .cover.tall { width: auto; height: 100%; }
 .book { display: block; outline: none; transition: opacity .35s var(--ease), transform .35s var(--ease); }
 .book.fade { opacity: 0; transform: translateY(4px); }
 .book:hover .cover, .book:focus-visible .cover { transform: translateY(-6px) rotate(-.6deg); box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 30px 50px -20px rgba(0,0,0,.95), 0 2px 6px rgba(0,0,0,.5); }
 .book:focus-visible .cover { outline: 1px solid var(--star); outline-offset: 4px; }
-.book:hover .cover img, .book:focus-visible .cover img { filter: none; }
 .book .t { margin-top: 18px; font-size: 14.5px; line-height: 1.35; letter-spacing: -.005em; overflow-wrap: anywhere; }
 .book .t .rec { color: var(--star); margin-left: 6px; font-size: 12px; }
 .book .a { margin-top: 4px; font-size: 12.5px; color: var(--dim); }

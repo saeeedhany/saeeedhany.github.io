@@ -18,6 +18,7 @@ const { book } = Astro.props as { book: Book };
 const entry = (await getCollection('books')).find((e) => e.id === book.id)!;
 const { Content } = await render(entry);
 const rows = facts(book);
+const empty = !entry.body?.trim();
 ---
 <Base
   title={`${book.title}, Saeed's books`}
@@ -44,7 +45,7 @@ const rows = facts(book);
         <h1>{book.title}</h1>
         <p class="by">{book.author}</p>
         {book.recommendNote && <div class="rec-note"><small>&#10032; why I recommend it</small>{book.recommendNote}</div>}
-        <div class="prose"><Content /></div>
+        <div class="prose">{empty ? book.description && <p>{book.description}</p> : <Content />}</div>
         {book.takeaway && <div class="take"><small>what I took away</small><p>{book.takeaway}</p></div>}
         {book.tags.length > 0 && <div class="tags">{book.tags.map((t) => <span>{t}</span>)}</div>}
         <a class="back" href="/">&#8592; all books</a>

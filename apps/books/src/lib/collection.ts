@@ -1,7 +1,8 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { getCollection } from 'astro:content';
 import { order, type Status } from './books';
+import { jpegSize } from './jpeg';
 
 export interface Book {
   id: string;
@@ -17,10 +18,17 @@ export interface Book {
   recommended: boolean;
   recommendNote?: string;
   takeaway?: string;
-  cover: string | null;
+  cover: { src: string; width: number; height: number } | null;
 }
 
 const COVERS = resolve(process.cwd(), 'public/covers');
+
+function cover(slug: string): Book['cover'] {
+  const file = resolve(COVERS, `${slug}.jpg`);
+  if (!existsSync(file)) return null;
+  const size = jpegSize(readFileSync(file));
+  return size ? { src: `/covers/${slug}.jpg`, ...size } : null;
+}
 
 export async function getBooks(): Promise<Book[]> {
   const entries = await getCollection('books', (e) => !e.data.draft);
@@ -41,7 +49,7 @@ export async function getBooks(): Promise<Book[]> {
         recommended: e.data.recommended,
         recommendNote: e.data.recommendNote,
         takeaway: e.data.takeaway,
-        cover: existsSync(resolve(COVERS, `${slug}.jpg`)) ? `/covers/${slug}.jpg` : null,
+        cover: cover(slug),
       };
     }),
   );

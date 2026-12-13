@@ -5,8 +5,11 @@ interface Props {
   eager?: boolean;
 }
 const { book, eager = false } = Astro.props;
+const c = book.cover;
+const ratio = c ? `aspect-ratio: ${c.width} / ${c.height}` : undefined;
+const tall = c ? c.width / c.height < 2 / 3 : false;
 ---
-<div class:list={['cover', { blank: !book.cover }]}>
-  {book.cover && <img src={book.cover} alt="" width="600" height="900" loading={eager ? 'eager' : 'lazy'} decoding="async" />}
+<div class:list={['cover', { blank: !c, tall }]} style={ratio}>
+  {c && <img src={c.src} alt="" width={c.width} height={c.height} loading={eager ? 'eager' : 'lazy'} decoding="async" />}
   <span class="ct">{book.title}</span>
 </div>
