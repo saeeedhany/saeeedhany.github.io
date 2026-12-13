@@ -7,6 +7,7 @@ import re
 import secrets
 import sqlite3
 import threading
+import time
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
@@ -133,18 +134,16 @@ class Store:
         day = now.date().isoformat()
         at = now.isoformat(timespec="seconds")
         with self.lock, self.db() as c:
+            if self.salt_day != day or not self.day_salt:
+                self._sweep(c, day)
+                self.day_salt, self.salt_day = secrets.token_hex(32), day
             meta = dict(c.execute("SELECT k, v FROM meta WHERE k IN ('total', 'last', 'before')").fetchall())
             last = json.loads(meta["last"]) if meta.get("last") else None
             before = json.loads(meta["before"]) if meta.get("before") else None
-            if self.salt_day != day or not self.day_salt:
-                self.day_salt, self.salt_day = secrets.token_hex(32), day
-                c.execute("DELETE FROM visits WHERE day <> ?", (day,))
-                c.execute("DELETE FROM meta WHERE k IN ('day_salt', 'salt_day')")
-                for v in (last, before):
-                    if v and v.get("day") != day:
-                        v["who"] = None
             me = hashlib.sha256((self.day_salt + visitor_key(ip)).encode()).hexdigest()
             row = c.execute("SELECT number FROM visits WHERE day = ? AND who = ?", (day, me)).fetchone()
+            if row and last and last.get("who") == me:
+                return self._visit_answer(c, day, row[0], before)
             if row:
                 number = row[0]
             else:
@@ -161,15 +160,34 @@ class Store:
                 "INSERT OR REPLACE INTO meta (k, v) VALUES ('last', ?), ('before', ?)",
                 (json.dumps(last), json.dumps(before) if before else None),
             )
-            today, countries = c.execute(
-                "SELECT COUNT(*), COUNT(DISTINCT country) FROM visits WHERE day = ?", (day,)
-            ).fetchone()
+            return self._visit_answer(c, day, number, prev)
+
+    def _visit_answer(self, c, day: str, number: int, prev: dict | None) -> dict:
+        today, countries = c.execute(
+            "SELECT COUNT(*), COUNT(DISTINCT country) FROM visits WHERE day = ?", (day,)
+        ).fetchone()
         return {
             "number": number,
             "today": today,
             "countries": countries,
             "prev": {"country": prev["country"], "at": prev["at"]} if prev else None,
         }
+
+    def _sweep(self, c, day: str) -> None:
+        c.execute("DELETE FROM visits WHERE day <> ?", (day,))
+        c.execute("DELETE FROM meta WHERE k IN ('day_salt', 'salt_day')")
+        for k, v in c.execute("SELECT k, v FROM meta WHERE k IN ('last', 'before')").fetchall():
+            entry = json.loads(v) if v else None
+            if entry and entry.get("who") and entry.get("day") != day:
+                entry["who"] = None
+                c.execute("UPDATE meta SET v = ? WHERE k = ?", (json.dumps(entry), k))
+
+    def sweep(self, now: datetime | None = None) -> None:
+        day = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).date().isoformat()
+        with self.lock, self.db() as c:
+            if self.salt_day != day:
+                self.day_salt = self.salt_day = None
+            self._sweep(c, day)
 
     def answers(self) -> list[dict]:
         with self.db() as c:
@@ -489,8 +507,20 @@ def start(handler: type, host: str, port: int, cfg: Config, store: Store) -> Thr
     return server
 
 
+def sweeper(store: Store) -> None:
+    while True:
+        try:
+            store.sweep()
+        except sqlite3.Error:
+            pass
+        now = datetime.now(timezone.utc)
+        midnight = datetime.combine(now.date() + timedelta(days=1), datetime.min.time(), timezone.utc)
+        time.sleep(min(3600, (midnight - now).total_seconds() + 5))
+
+
 def serve(cfg: Config) -> tuple[ThreadingHTTPServer, ThreadingHTTPServer]:
     store = Store(cfg.db)
+    threading.Thread(target=sweeper, args=(store,), daemon=True).start()
     return start(Public, cfg.public_host, cfg.public_port, cfg, store), start(Admin, cfg.admin_host, cfg.admin_port, cfg, store)
 
 
