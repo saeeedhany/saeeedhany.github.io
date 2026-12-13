@@ -1,0 +1,18 @@
+---
+import Base from '@saeed/ui/Base.astro';
+import Crumb from '@saeed/ui/Crumb.astro';
+import '../styles/blog.css';
+const lede = 'Systems, C, the machine on my desk, and what I learn on the way. In English and in Arabic.';
+---
+<Base title="Writing, Saeed" description={lede} canonical="https://blog.saeed.cool/">
+  <div class="wrap">
+    <div class="top in">
+      <Crumb here="blog" href="/" />
+      <a class="rss mono" href="/rss.xml">rss</a>
+    </div>
+    <section class="head in" style="animation-delay:.08s">
+      <h1>Writing</h1>
+      <p>{lede}</p>
+    </section>
+  </div>
+</Base>

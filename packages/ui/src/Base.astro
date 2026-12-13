@@ -1,0 +1,35 @@
+---
+import ThemeBoot from './ThemeBoot.astro';
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  lang?: 'en' | 'ar';
+  dir?: 'ltr' | 'rtl';
+}
+const { title, description, canonical, lang = 'en', dir = 'ltr' } = Astro.props;
+---
+<!doctype html>
+<html lang={lang} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <title>{title}</title>
+    <ThemeBoot />
+    <slot name="head" />
+  </head>
+  <body>
+    <div class="grain"></div>
+    <slot />
+    <script>
+      import './ready';
+    </script>
+  </body>
+</html>

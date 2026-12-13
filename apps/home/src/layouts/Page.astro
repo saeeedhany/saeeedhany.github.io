@@ -1,23 +1,7 @@
 ---
-import ThemeBoot from '@saeed/ui/ThemeBoot.astro';
-import '@saeed/ui/styles/fonts.css';
-import '@saeed/ui/styles/tokens.css';
-import '@saeed/ui/styles/base.css';
+import Base from '@saeed/ui/Base.astro';
 import { INTRO } from '../data/site';
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0a0a0b" />
-    <meta name="description" content={INTRO} />
-    <link rel="canonical" href="https://saeed.cool/" />
-    <title>Saeed</title>
-    <ThemeBoot />
-  </head>
-  <body>
-    <div class="grain"></div>
-    <slot />
-  </body>
-</html>
+<Base title="Saeed" description={INTRO} canonical="https://saeed.cool/">
+  <slot />
+</Base>

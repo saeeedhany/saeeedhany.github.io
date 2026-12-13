@@ -1,0 +1,8 @@
+:root { --body: #cfcdc6; }
+html { scrollbar-color: #2a2a2d transparent; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 9vh 28px 14vh; }
+.top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 11vh; }
+.rss { font-size: 12px; color: var(--dim); transition: color .3s; }
+.rss:hover { color: var(--fg); }
+.head h1 { font-size: 40px; font-weight: 300; letter-spacing: -.03em; line-height: 1.1; }
+.head p { margin-top: 14px; font-size: 14.5px; color: var(--dim); line-height: 1.6; max-width: 52ch; }

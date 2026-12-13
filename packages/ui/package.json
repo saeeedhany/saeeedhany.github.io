@@ -6,6 +6,10 @@
   "exports": {
     "./styles/*": "./styles/*",
     "./themes": "./src/themes.ts",
-    "./ThemeBoot.astro": "./src/ThemeBoot.astro"
+    "./ThemeBoot.astro": "./src/ThemeBoot.astro",
+    "./Base.astro": "./src/Base.astro",
+    "./Crumb.astro": "./src/Crumb.astro",
+    "./filter": "./src/filter.ts",
+    "./zoom": "./src/zoom.ts"
   }
 }

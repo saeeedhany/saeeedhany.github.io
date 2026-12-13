@@ -1,0 +1,9 @@
+---
+import '../styles/crumb.css';
+interface Props {
+  here: string;
+  href: string;
+}
+const { here, href } = Astro.props;
+---
+<div class="crumb"><a href="https://saeed.cool/">Saeed <span class="star">&#10032;</span></a><span class="sep">/</span><a class="here" href={href}>{here}</a></div>
