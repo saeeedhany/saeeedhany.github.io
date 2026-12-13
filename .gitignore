@@ -31,3 +31,6 @@ tests/
 # fixture content is copied into src/content only for test builds; refuse it
 src/content/**/zz-fixture-*
 src/assets/**/zz-fixture-*
+
+.superpowers/
+__pycache__/

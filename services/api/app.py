@@ -39,6 +39,10 @@ class Config:
     ntfy_url: str | None = "http://ntfy:8080/ask"
     admin_url: str = ""
     origins: set[str] = field(default_factory=set)
+    trust_cf: bool = False
+    timeout: float = 10
+    public_host: str = "0.0.0.0"
+    admin_host: str = "127.0.0.1"
 
 
 def config_from_env() -> Config:
@@ -50,12 +54,16 @@ def config_from_env() -> Config:
         ntfy_url=e.get("NTFY_URL", "http://ntfy:8080/ask") or None,
         admin_url=e.get("ADMIN_URL", ""),
         origins={o.strip() for o in e.get("ALLOW_ORIGINS", DEFAULT_ORIGINS).split(",") if o.strip()},
+        trust_cf=e.get("TRUST_CF") == "1",
+        public_host=e.get("PUBLIC_HOST", "0.0.0.0"),
+        admin_host=e.get("ADMIN_HOST", "127.0.0.1"),
     )
 
 
 class Store:
     def __init__(self, path: str):
         self.path = path
+        self.lock = threading.Lock()
         with self.db() as c:
             c.executescript(SCHEMA)
             if not c.execute("SELECT v FROM meta WHERE k = 'salt'").fetchone():
@@ -81,6 +89,13 @@ class Store:
             return c.execute(
                 "INSERT INTO questions (question, name, asked, who) VALUES (?, ?, ?, ?)", (question, name, now, who)
             ).lastrowid
+
+    def add_limited(self, question: str, name: str | None, who: str) -> bool:
+        with self.lock:
+            if self.recent(who) >= LIMIT_PER_HOUR:
+                return False
+            self.add(question, name, who)
+            return True
 
     def answers(self) -> list[dict]:
         with self.db() as c:
@@ -146,7 +161,28 @@ def validate(data) -> tuple[str | None, str | None, str | None]:
     n = n.strip() if isinstance(n, str) else ""
     if len(n) > 40:
         return None, None, "name"
+    try:
+        q.encode("utf-8")
+        n.encode("utf-8")
+    except UnicodeEncodeError:
+        return None, None, "text"
     return q, n or None, None
+
+
+def guarded(fn):
+    def run(self):
+        try:
+            fn(self)
+        except (TimeoutError, ConnectionError):
+            self.close_connection = True
+        except Exception:
+            self.close_connection = True
+            try:
+                self.send(500, {"error": "server"})
+            except Exception:
+                pass
+
+    return run
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -194,14 +230,18 @@ class Public(Handler):
         return {"Vary": "Origin"}
 
     def ip(self) -> str:
-        return self.headers.get("CF-Connecting-IP") or self.client_address[0]
+        if self.cfg.trust_cf and self.headers.get("CF-Connecting-IP"):
+            return self.headers["CF-Connecting-IP"]
+        return self.client_address[0]
 
+    @guarded
     def do_OPTIONS(self):
         h = self.cors()
         if "Access-Control-Allow-Origin" in h:
             h |= {"Access-Control-Allow-Methods": "GET, POST", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400"}
         self.send(204, None, h)
 
+    @guarded
     def do_GET(self):
         path = self.path.split("?", 1)[0]
         if path == "/health":
@@ -210,9 +250,17 @@ class Public(Handler):
             return self.send(200, self.store.answers(), self.cors() | {"Cache-Control": "public, max-age=30"})
         self.send(404, {"error": "not found"}, self.cors())
 
+    @guarded
     def do_POST(self):
         if self.path.split("?", 1)[0] != "/ask":
             return self.send(404, {"error": "not found"}, self.cors())
+        origin = self.headers.get("Origin")
+        if origin and origin not in self.cfg.origins:
+            self.close_connection = True
+            return self.send(403, {"error": "origin"})
+        if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
+            self.close_connection = True
+            return self.send(415, {"error": "type"}, self.cors())
         raw = self.body()
         if raw is None:
             return self.send(413, {"error": "big"}, self.cors())
@@ -225,10 +273,8 @@ class Public(Handler):
         q, name, err = validate(data)
         if err:
             return self.send(400, {"error": err}, self.cors())
-        who = self.store.who(self.ip())
-        if self.store.recent(who) >= LIMIT_PER_HOUR:
+        if not self.store.add_limited(q, name, self.store.who(self.ip())):
             return self.send(429, {"error": "limit"}, self.cors())
-        self.store.add(q, name, who)
         notify(self.cfg, q, name)
         self.send(201, {"ok": True}, self.cors())
 
@@ -303,6 +349,12 @@ def page(rows: list[sqlite3.Row]) -> str:
 class Admin(Handler):
     max_body = ADMIN_MAX_BODY
 
+    def end_headers(self):
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
+        self.send_header("Referrer-Policy", "no-referrer")
+        super().end_headers()
+
     def same_origin(self) -> bool:
         site = self.headers.get("Sec-Fetch-Site")
         if site and site != "same-origin":
@@ -314,11 +366,13 @@ class Admin(Handler):
                 return False
         return True
 
+    @guarded
     def do_GET(self):
         if self.path.split("?", 1)[0] != "/":
             return self.send(404, b"not found", content_type="text/plain")
         self.send(200, page(self.store.all()).encode(), {"Cache-Control": "no-store"}, "text/html; charset=utf-8")
 
+    @guarded
     def do_POST(self):
         path = self.path.split("?", 1)[0]
         if path not in ("/answer", "/delete"):
@@ -340,17 +394,23 @@ class Admin(Handler):
         self.send(303, None, {"Location": "/"})
 
 
-def start(handler: type, port: int, cfg: Config, store: Store) -> ThreadingHTTPServer:
-    h = type(handler.__name__, (handler,), {"cfg": cfg, "store": store})
-    server = ThreadingHTTPServer(("0.0.0.0", port), h)
-    server.daemon_threads = True
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        pass
+
+
+def start(handler: type, host: str, port: int, cfg: Config, store: Store) -> ThreadingHTTPServer:
+    h = type(handler.__name__, (handler,), {"cfg": cfg, "store": store, "timeout": cfg.timeout})
+    server = Server((host, port), h)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
 
 
 def serve(cfg: Config) -> tuple[ThreadingHTTPServer, ThreadingHTTPServer]:
     store = Store(cfg.db)
-    return start(Public, cfg.public_port, cfg, store), start(Admin, cfg.admin_port, cfg, store)
+    return start(Public, cfg.public_host, cfg.public_port, cfg, store), start(Admin, cfg.admin_host, cfg.admin_port, cfg, store)
 
 
 def main() -> None:
