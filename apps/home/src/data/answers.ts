@@ -1,12 +1,8 @@
 import { API_URL } from './api';
 import { isAnswer, type Answer } from '../scripts/answers';
+import { memo } from '../scripts/memo';
 
-let cached: Promise<Answer[]> | undefined;
-
-export function getAnswers(): Promise<Answer[]> {
-  cached ??= load();
-  return cached;
-}
+export const getAnswers = memo(load, 60_000);
 
 async function load(): Promise<Answer[]> {
   if (process.env.SAEED_OFFLINE) return [];

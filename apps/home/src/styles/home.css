@@ -90,10 +90,9 @@ body.p-about .stage, body.p-ask .stage { z-index: 2; }
 .panel h2 .back { background: none; border: 0; font: inherit; }
 .star:focus-visible, .door:focus-visible .w { outline: none; text-decoration: underline; text-decoration-color: var(--star); text-underline-offset: 6px; text-decoration-thickness: 1px; }
 aside { position: relative; display: flex; flex-direction: column; justify-content: center; }
-.tree-wrap { transition: opacity .45s var(--ease); }
+.tree-wrap { position: relative; transition: opacity .45s var(--ease); }
 body.showing .tree-wrap { opacity: 0; }
 .cap { font-size: 11px; color: var(--faint); letter-spacing: .08em; margin-bottom: 16px; }
-.tree-wrap { position: relative; }
 .tree { position: relative; display: grid; grid-template-columns: auto 70px auto; align-items: center; justify-content: start; }
 .subs { list-style: none; text-align: right; }
 .subs a { display: block; height: 27px; line-height: 27px; padding-left: 24px; font-size: 14px; color: var(--dim); transition: color .35s; }
@@ -111,8 +110,6 @@ body.showing .tree-wrap { opacity: 0; }
 .tree.hovering .node { box-shadow: 0 0 0 4px color-mix(in oklab, var(--star) 18%, transparent); }
 .sub-d { position: absolute; left: 0; top: 100%; width: 300px; margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: var(--dim); text-align: left; opacity: 0; transition: opacity .3s; pointer-events: none; }
 .aside-cap { display: flex; justify-content: space-between; align-items: baseline; }
-.aside-cap a { font-size: 11px; color: var(--faint); transition: color .3s; }
-.aside-cap a:hover { color: var(--fg); }
 
 footer { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 4vw; align-items: start; }
 footer > .in { min-width: 0; }
@@ -181,6 +178,7 @@ footer > .in { min-width: 0; }
 .qa p { overflow-wrap: anywhere; }
 .vis { min-width: 0; }
 .vis[hidden] { display: none; }
+.vis[data-state="wait"] { visibility: hidden; }
 .vis-main { display: flex; flex-direction: column; justify-content: space-between; }
 .vis-main .cap { margin: 0; }
 .vis-n { font-size: clamp(30px, 3.2vw, 46px); font-weight: 300; letter-spacing: -.035em; line-height: .9; color: var(--fg); font-variant-numeric: tabular-nums; }

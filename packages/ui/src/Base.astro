@@ -31,8 +31,8 @@ const { title, description, canonical, lang = 'en', dir = 'ltr', count = true } 
     <slot />
     <script>
       import './ready';
-      import { sendVisit } from './visit';
-      if ('count' in document.body.dataset) sendVisit();
+      import { afterLoad, sendVisit } from './visit';
+      if ('count' in document.body.dataset) afterLoad(() => sendVisit());
     </script>
   </body>
 </html>

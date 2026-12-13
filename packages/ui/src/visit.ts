@@ -1,5 +1,10 @@
 export const API: string = import.meta.env.PUBLIC_API_URL || 'https://api.saeed.cool';
 
+export function afterLoad(fn: () => void): void {
+  if (document.readyState === 'complete') setTimeout(fn);
+  else addEventListener('load', () => setTimeout(fn), { once: true });
+}
+
 export async function sendVisit(api: string = API, ms = 5000): Promise<unknown> {
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), ms);

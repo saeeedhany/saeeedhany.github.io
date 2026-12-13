@@ -1,8 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, basename, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 
 export interface PostRef {
-  slug: string;
   title: string;
   date: string;
   lang: 'en' | 'ar';
@@ -31,9 +30,9 @@ export function frontmatter(text: string): Record<string, string> {
 
 export function latestPosts(dir: string, n: number): PostRef[] {
   return files(dir)
-    .map((p) => ({ slug: basename(p, '.md'), fm: frontmatter(readFileSync(p, 'utf8')) }))
-    .filter(({ fm }) => fm.title && fm.date && fm.draft !== 'true')
-    .map(({ slug, fm }) => ({ slug, title: fm.title, date: fm.date, lang: (fm.lang === 'ar' ? 'ar' : 'en') as PostRef['lang'] }))
+    .map((p) => frontmatter(readFileSync(p, 'utf8')))
+    .filter((fm) => fm.title && fm.date && fm.draft !== 'true')
+    .map((fm) => ({ title: fm.title, date: fm.date, lang: (fm.lang === 'ar' ? 'ar' : 'en') as PostRef['lang'] }))
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, n);
 }

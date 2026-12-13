@@ -28,10 +28,10 @@ export function relTime(at: string, now: Date): string {
   return d === 1 ? 'yesterday' : `${d} days ago`;
 }
 
-const names = new Intl.DisplayNames('en', { type: 'region', fallback: 'none' });
+const names = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames('en', { type: 'region', fallback: 'none' }) : null;
 
 export function countryName(code: string | null): string | null {
-  if (!code || !/^[A-Z]{2}$/.test(code)) return null;
+  if (!names || !code || !/^[A-Z]{2}$/.test(code)) return null;
   try {
     return names.of(code) ?? null;
   } catch {

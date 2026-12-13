@@ -33,6 +33,7 @@ if (commit) {
   placeCommit();
   setTimeout(() => commit.classList.add('on'), 1500);
   addEventListener('resize', placeCommit);
+  if (graph) new ResizeObserver(placeCommit).observe(graph);
   document.fonts.ready.then(placeCommit);
   const sha = commit.querySelector<HTMLElement>('.sha')!;
   last?.addEventListener('mouseenter', () => (sha.style.color = 'var(--star)'));

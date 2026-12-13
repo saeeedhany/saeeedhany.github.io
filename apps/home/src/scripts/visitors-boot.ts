@@ -1,4 +1,4 @@
-import { sendVisit } from '@saeed/ui/visit';
+import { afterLoad, sendVisit } from '@saeed/ui/visit';
 import { API_URL } from '../data/api';
 import { isVisit, visitLines } from './visitors';
 
@@ -10,8 +10,13 @@ function b(text: string): HTMLElement {
 
 const box = document.getElementById('vis');
 
-sendVisit(API_URL).then((v) => {
-  if (!box || !isVisit(v)) return;
+afterLoad(() => sendVisit(API_URL).then((v) => {
+  if (!box) return;
+  if (!isVisit(v)) {
+    box.hidden = true;
+    box.removeAttribute('data-state');
+    return;
+  }
   const l = visitLines(v, new Date());
   document.getElementById('vis-n')!.textContent = l.number;
   const prev = document.getElementById('vis-prev')!;
@@ -19,5 +24,5 @@ sendVisit(API_URL).then((v) => {
   const cap: Node[] = [b(String(l.today)), document.createTextNode(' today')];
   if (l.countries > 0) cap.push(document.createTextNode(' · from '), b(String(l.countries)), document.createTextNode(l.countries === 1 ? ' country' : ' countries'));
   document.getElementById('vis-cap')!.replaceChildren(...cap);
-  box.hidden = false;
-});
+  box.removeAttribute('data-state');
+}));

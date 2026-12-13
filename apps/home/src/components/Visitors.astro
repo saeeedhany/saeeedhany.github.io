@@ -1,11 +1,12 @@
-<div class="vis" id="vis" hidden>
+<div class="vis" id="vis" data-state="wait">
   <div class="vis-main">
     <span class="cap mono">you are visitor</span>
-    <b class="vis-n" id="vis-n"></b>
-    <p class="vis-prev" id="vis-prev"></p>
+    <b class="vis-n" id="vis-n">0</b>
+    <p class="vis-prev" id="vis-prev">before you: no one yet</p>
   </div>
-  <div class="vis-cap mono" id="vis-cap"></div>
+  <div class="vis-cap mono" id="vis-cap"><b>0</b> today</div>
 </div>
+<noscript><style>.vis { display: none; }</style></noscript>
 <script>
   import '../scripts/visitors-boot';
 </script>
