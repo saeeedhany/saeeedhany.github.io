@@ -1,6 +1,31 @@
 ---
 import Page from '../layouts/Page.astro';
+import Name from '../components/Name.astro';
+import Doors from '../components/Doors.astro';
+import Art from '../components/Art.astro';
+import AboutPanel from '../components/AboutPanel.astro';
+import AskPanel from '../components/AskPanel.astro';
+import '../styles/home.css';
 ---
 <Page>
-  <div class="page"></div>
+  <div class="page">
+    <Art />
+    <div class="stage">
+      <main>
+        <div class="home">
+          <Name />
+          <p class="lede in" style="animation-delay:.15s">I write C, operating systems, and <b>the small tools I live in</b>. I build things to understand them.</p>
+          <Doors />
+        </div>
+        <AboutPanel />
+        <AskPanel />
+      </main>
+      <aside class="in" style="animation-delay:.5s"></aside>
+    </div>
+    <footer></footer>
+  </div>
 </Page>
+<script>
+  import '../scripts/doors';
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ready')));
+</script>

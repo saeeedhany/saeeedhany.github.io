@@ -1,0 +1,21 @@
+---
+import { BLOG_ORIGIN, BOOKS_ORIGIN, GITHUB_USER } from '../data/site';
+const doors = [
+  { k: 'blog', w: 'Blog', d: 'systems, C, learning in public', href: `${BLOG_ORIGIN}/` },
+  { k: 'books', w: 'Books', d: 'what I read and what stayed', href: `${BOOKS_ORIGIN}/` },
+  { k: 'about', w: 'About', d: 'background, skills, current work', href: '#about', panel: 'about' },
+  { k: 'ask', w: 'Ask', d: 'anything, I answer here', href: '#ask', panel: 'ask' },
+  { k: 'work', w: 'Work', d: `github.com/${GITHUB_USER}`, href: `https://github.com/${GITHUB_USER}`, out: true },
+];
+---
+<ul class="doors">
+  {doors.map((d, i) => (
+    <li>
+      <a class="door in" style={`animation-delay:${(0.3 + i * 0.06).toFixed(2)}s`} href={d.href} data-k={d.k} data-panel={d.panel} aria-describedby={`d-${d.k}`}>
+        <span class="n mono">{String(i + 1).padStart(2, '0')}</span>
+        <span class="w">{d.w}{d.out && <sup>&#8599;</sup>}</span>
+        <span class:list={['d', { mono: d.out }]} id={`d-${d.k}`}>{d.d}</span>
+      </a>
+    </li>
+  ))}
+</ul>
