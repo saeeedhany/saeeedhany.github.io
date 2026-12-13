@@ -1,0 +1,5 @@
+:root { --body: #cfcdc6; }
+html { scrollbar-color: #2a2a2d transparent; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 9vh 28px 14vh; }
+.top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10vh; }
+.count { font-size: 12px; color: var(--dim); }

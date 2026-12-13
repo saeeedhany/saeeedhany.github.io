@@ -1,0 +1,15 @@
+---
+import Base from '@saeed/ui/Base.astro';
+import Crumb from '@saeed/ui/Crumb.astro';
+import { getCollection } from 'astro:content';
+import '../styles/books.css';
+const n = (await getCollection('books', (e) => !e.data.draft)).length;
+---
+<Base title="Books, Saeed" description="What I read, what stayed, and what I would hand to a friend." canonical="https://books.saeed.cool/">
+  <div class="wrap">
+    <div class="top in">
+      <Crumb here="books" href="/" />
+      <span class="count mono">{String(n).padStart(2, '0')} books</span>
+    </div>
+  </div>
+</Base>

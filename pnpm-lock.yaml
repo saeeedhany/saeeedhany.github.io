@@ -204,6 +204,15 @@ importers:
         specifier: 0.10.5
         version: 0.10.5
 
+  apps/books:
+    dependencies:
+      '@saeed/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      astro:
+        specifier: ^7.3.3
+        version: 7.3.3(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)
+
   apps/home:
     dependencies:
       '@saeed/ui':
