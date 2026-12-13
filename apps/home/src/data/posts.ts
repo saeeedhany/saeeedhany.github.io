@@ -8,7 +8,7 @@ export interface PostRef {
   lang: 'en' | 'ar';
 }
 
-export const WRITING_DIR = resolve(process.cwd(), '../../src/content/writing');
+export const WRITING_DIR = resolve(process.cwd(), '../blog/src/content/writing');
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
