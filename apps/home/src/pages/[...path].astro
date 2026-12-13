@@ -1,0 +1,21 @@
+---
+import { oldRedirects } from '../data/redirects';
+export function getStaticPaths() {
+  return Object.entries(oldRedirects()).map(([path, target]) => ({ params: { path }, props: { target } }));
+}
+const { target } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moved to {target}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={target} />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <script is:inline define:vars={{ target }}>location.replace(target + location.hash);</script>
+  </head>
+  <body>
+    <p>This page moved to <a href={target}>{target}</a>.</p>
+  </body>
+</html>

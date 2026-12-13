@@ -1,0 +1,26 @@
+---
+import Base from '@saeed/ui/Base.astro';
+import Crumb from '@saeed/ui/Crumb.astro';
+---
+<Base title="Not here, Saeed" description="This page does not exist.">
+  <script is:inline>
+    if (location.pathname.startsWith('/SEO-RG')) {
+      location.replace('https://seorg.saeed.cool' + (location.pathname.slice(7) || '/') + location.search + location.hash);
+    }
+  </script>
+  <div class="nf">
+    <div class="in"><Crumb here="404" href="/" /></div>
+    <section class="in" style="animation-delay:.08s">
+      <h1>Not here.</h1>
+      <p><a href="/">back to the front door &#8594;</a></p>
+    </section>
+  </div>
+</Base>
+<style>
+  .nf { max-width: 760px; margin: 0 auto; padding: 9vh 28px 14vh; }
+  .nf section { margin-top: 11vh; }
+  .nf h1 { font-size: 40px; font-weight: 300; letter-spacing: -.03em; line-height: 1.1; }
+  .nf p { margin-top: 14px; font-size: 14.5px; }
+  .nf p a { color: var(--fg); transition: color .3s; }
+  .nf p a:hover { color: var(--star); }
+</style>
