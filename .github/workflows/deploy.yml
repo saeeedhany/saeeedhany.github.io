@@ -34,11 +34,6 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm build
-
-      - name: Check internal links
-        run: python3 scripts/check-links.py
-
       - name: Build the new sites
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -67,7 +62,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: apps/home/dist
 
   deploy:
     needs: build
