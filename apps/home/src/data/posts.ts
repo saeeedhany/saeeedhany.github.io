@@ -10,14 +10,14 @@ export interface PostRef {
 
 export const WRITING_DIR = resolve(process.cwd(), '../blog/src/content/writing');
 
-function files(dir: string): string[] {
+export function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
     return statSync(p).isDirectory() ? files(p) : p.endsWith('.md') ? [p] : [];
   });
 }
 
-function frontmatter(text: string): Record<string, string> {
+export function frontmatter(text: string): Record<string, string> {
   const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
   const out: Record<string, string> = {};
   if (!m) return out;
