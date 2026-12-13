@@ -1,15 +1,45 @@
 ---
 import Base from '@saeed/ui/Base.astro';
 import Crumb from '@saeed/ui/Crumb.astro';
-import { getCollection } from 'astro:content';
+import Card from '../components/Card.astro';
+import Cover from '../components/Cover.astro';
+import { getBooks } from '../lib/collection';
+import { counts, pad2, readingNow } from '../lib/books';
 import '../styles/books.css';
-const n = (await getCollection('books', (e) => !e.data.draft)).length;
+const books = await getBooks();
+const now = readingNow(books);
+const c = counts(books);
+const tabs = ['all', 'read', 'reading', 'want'] as const;
 ---
 <Base title="Books, Saeed" description="What I read, what stayed, and what I would hand to a friend." canonical="https://books.saeed.cool/">
   <div class="wrap">
     <div class="top in">
       <Crumb here="books" href="/" />
-      <span class="count mono">{String(n).padStart(2, '0')} books</span>
+      <span class="count mono">{pad2(books.length)} books</span>
+    </div>
+    {now && (
+      <a class="now in" style="animation-delay:.08s" href={`/${now.slug}/`}>
+        <Cover book={now} eager />
+        <div>
+          <div class="cap mono">reading now</div>
+          <h1>{now.title}</h1>
+          <p class="by">{now.author}</p>
+          {now.description && <p class="desc">{now.description}</p>}
+        </div>
+      </a>
+    )}
+    <div class:list={['bar in', { first: !now }]} style="animation-delay:.16s">
+      <div class="filter" id="filter" role="group" aria-label="status">
+        <span class="pill"></span>
+        {tabs.map((t, i) => <button type="button" class:list={{ on: i === 0 }} data-f={t}>{t}<i>{pad2(c[t])}</i></button>)}
+      </div>
+      <span class="legend"><b>&#10032;</b> I'd recommend it</span>
+    </div>
+    <div class="grid in" style="animation-delay:.24s">
+      {books.map((b) => <Card book={b} />)}
     </div>
   </div>
 </Base>
+<script>
+  import '../scripts/index';
+</script>

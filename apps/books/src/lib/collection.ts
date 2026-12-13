@@ -1,0 +1,48 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { getCollection } from 'astro:content';
+import { order, type Status } from './books';
+
+export interface Book {
+  id: string;
+  slug: string;
+  title: string;
+  author: string;
+  year?: number;
+  status: Status;
+  rating?: number;
+  category: string;
+  tags: string[];
+  description?: string;
+  recommended: boolean;
+  recommendNote?: string;
+  takeaway?: string;
+  cover: string | null;
+}
+
+const COVERS = resolve(process.cwd(), 'public/covers');
+
+export async function getBooks(): Promise<Book[]> {
+  const entries = await getCollection('books', (e) => !e.data.draft);
+  return order(
+    entries.map((e) => {
+      const slug = e.id.split('/').pop()!;
+      return {
+        id: e.id,
+        slug,
+        title: e.data.title,
+        author: e.data.author,
+        year: e.data.year,
+        status: e.data.status,
+        rating: e.data.rating,
+        category: e.data.category,
+        tags: e.data.tags,
+        description: e.data.description,
+        recommended: e.data.recommended,
+        recommendNote: e.data.recommendNote,
+        takeaway: e.data.takeaway,
+        cover: existsSync(resolve(COVERS, `${slug}.jpg`)) ? `/covers/${slug}.jpg` : null,
+      };
+    }),
+  );
+}

@@ -1,0 +1,20 @@
+---
+import Cover from './Cover.astro';
+import Dots from './Dots.astro';
+import { cardMeta } from '../lib/books';
+import type { Book } from '../lib/collection';
+interface Props {
+  book: Book;
+}
+const { book } = Astro.props;
+const meta = cardMeta(book);
+---
+<a class="book" href={`/${book.slug}/`} data-s={book.status}>
+  <Cover book={book} />
+  <div class="t">{book.title}{book.recommended && <span class="rec" aria-label="recommended">&#10032;</span>}</div>
+  <div class="a">{book.author}</div>
+  <div class="m mono">
+    {meta.left === 'dots' ? <Dots rating={book.rating} /> : <span class={`st-${meta.left}`}>{meta.left}</span>}
+    {meta.year && <span>{meta.year}</span>}
+  </div>
+</a>

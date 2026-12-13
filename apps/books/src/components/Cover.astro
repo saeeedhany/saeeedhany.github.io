@@ -1,0 +1,12 @@
+---
+import type { Book } from '../lib/collection';
+interface Props {
+  book: Book;
+  eager?: boolean;
+}
+const { book, eager = false } = Astro.props;
+---
+<div class:list={['cover', { blank: !book.cover }]}>
+  {book.cover && <img src={book.cover} alt="" width="600" height="900" loading={eager ? 'eager' : 'lazy'} decoding="async" />}
+  <span class="ct">{book.title}</span>
+</div>

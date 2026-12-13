@@ -1,0 +1,8 @@
+---
+import { ratingDots } from '../lib/books';
+interface Props {
+  rating?: number;
+}
+const d = ratingDots(Astro.props.rating);
+---
+{d && <span class="dots" aria-label={`${d.on} of 5`}><b>{'●'.repeat(d.on)}</b>{'○'.repeat(d.off)}</span>}
