@@ -1,0 +1,48 @@
+---
+import Base from '@saeed/ui/Base.astro';
+import Crumb from '@saeed/ui/Crumb.astro';
+import { getCollection, render } from 'astro:content';
+import { getPosts, type Post } from '../lib/collection';
+import { metaParts, neighbors, slugOf } from '../lib/posts';
+import '../styles/blog.css';
+import '../styles/prose.css';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const entries = await getCollection('writing', (e) => !e.data.draft);
+  return entries.map((entry) => ({ params: { slug: slugOf(entry.id) }, props: { entry, posts } }));
+}
+
+const { entry, posts } = Astro.props as { entry: Awaited<ReturnType<typeof getCollection<'writing'>>>[number]; posts: Post[] };
+const { Content } = await render(entry);
+const post = posts.find((p) => p.id === entry.id)!;
+const ar = post.lang === 'ar';
+const parts = metaParts(post);
+const { older, newer } = neighbors(posts, post.id);
+const label = (p: Post, kind: 'prev' | 'next') => (p.lang === 'ar' ? (kind === 'prev' ? 'السابق' : 'التالي') : kind === 'prev' ? 'previous' : 'next');
+---
+<Base title={`${post.title}, Saeed`} description={post.description ?? post.title} canonical={`https://blog.saeed.cool/${post.slug}/`} lang={post.lang} dir={ar ? 'rtl' : 'ltr'}>
+  <div class="wrap">
+    <div class="top in" dir="ltr" lang="en">
+      <Crumb here="blog" href="/" />
+      <a class="rss mono" href="/rss.xml">rss</a>
+    </div>
+    <article class="post in" style="animation-delay:.08s">
+      <div class="meta mono" dir="ltr" lang="en">
+        {parts.map((t, i) => <span lang={ar && i === 2 ? 'ar' : undefined}>{t}</span>)}
+      </div>
+      <h1>{post.title}</h1>
+      {post.description && <p class="lede">{post.description}</p>}
+      <div class="prose" lang={post.lang}><Content /></div>
+      <nav class="end">
+        <a href="/" data-back><small>{ar ? '→ رجوع' : '← back'}</small>{ar ? 'كل الكتابات' : 'all writing'}</a>
+        {older && <a href={`/${older.slug}/`} rel="prev" lang={older.lang} dir={older.lang === 'ar' ? 'rtl' : 'ltr'}><small>{label(older, 'prev')}</small>{older.title}</a>}
+        {newer && <a href={`/${newer.slug}/`} rel="next" lang={newer.lang} dir={newer.lang === 'ar' ? 'rtl' : 'ltr'}><small>{label(newer, 'next')}</small>{newer.title}</a>}
+      </nav>
+    </article>
+  </div>
+</Base>
+<script>
+  import { initZoom } from '@saeed/ui/zoom';
+  initZoom('.prose figure img');
+</script>
