@@ -10,8 +10,9 @@ interface Props {
   canonical?: string;
   lang?: 'en' | 'ar';
   dir?: 'ltr' | 'rtl';
+  count?: boolean;
 }
-const { title, description, canonical, lang = 'en', dir = 'ltr' } = Astro.props;
+const { title, description, canonical, lang = 'en', dir = 'ltr', count = true } = Astro.props;
 ---
 <!doctype html>
 <html lang={lang} dir={dir}>
@@ -25,11 +26,13 @@ const { title, description, canonical, lang = 'en', dir = 'ltr' } = Astro.props;
     <ThemeBoot />
     <slot name="head" />
   </head>
-  <body>
+  <body data-count={count ? '' : undefined}>
     <div class="grain"></div>
     <slot />
     <script>
       import './ready';
+      import { sendVisit } from './visit';
+      if ('count' in document.body.dataset) sendVisit();
     </script>
   </body>
 </html>

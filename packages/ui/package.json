@@ -10,6 +10,7 @@
     "./Base.astro": "./src/Base.astro",
     "./Crumb.astro": "./src/Crumb.astro",
     "./filter": "./src/filter.ts",
-    "./zoom": "./src/zoom.ts"
+    "./zoom": "./src/zoom.ts",
+    "./visit": "./src/visit.ts"
   }
 }
