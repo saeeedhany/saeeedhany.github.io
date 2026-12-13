@@ -1,0 +1,6 @@
+<script is:inline>
+  (function () {
+    var m = document.cookie.match(/(?:^|;\s*)theme=(lapis|malachite|vermilion|rose)(?:;|$)/);
+    if (m) document.documentElement.dataset.theme = m[1];
+  })();
+</script>

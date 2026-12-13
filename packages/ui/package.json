@@ -1,0 +1,11 @@
+{
+  "name": "@saeed/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./styles/*": "./styles/*",
+    "./themes": "./src/themes.ts",
+    "./ThemeBoot.astro": "./src/ThemeBoot.astro"
+  }
+}

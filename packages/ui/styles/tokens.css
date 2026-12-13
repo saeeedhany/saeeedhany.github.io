@@ -1,0 +1,20 @@
+@property --star { syntax: "<color>"; inherits: true; initial-value: #e8d9a8; }
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #0a0a0b; }
+@property --glow { syntax: "<color>"; inherits: true; initial-value: #141415; }
+
+:root {
+  --bg: #0a0a0b;
+  --glow: #141415;
+  --fg: #ecebe6;
+  --dim: #77756f;
+  --faint: #3a3936;
+  --line: #1c1c1e;
+  --star: #e8d9a8;
+  --ease: cubic-bezier(.2, .7, .1, 1);
+  color-scheme: dark;
+}
+:root.ready { transition: --star 1.1s var(--ease), --bg 1.1s var(--ease), --glow 1.1s var(--ease); }
+:root[data-theme="lapis"] { --star: #93acf5; --bg: #090a0f; --glow: #121522; }
+:root[data-theme="malachite"] { --star: #8ccfa4; --bg: #080b09; --glow: #111a14; }
+:root[data-theme="vermilion"] { --star: #ee8f72; --bg: #0c0908; --glow: #1c1210; }
+:root[data-theme="rose"] { --star: #e3a0c0; --bg: #0b090b; --glow: #1b1219; }
