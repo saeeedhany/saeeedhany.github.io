@@ -73,6 +73,7 @@ class Config:
     timeout: float = 10
     public_host: str = "0.0.0.0"
     admin_host: str = "127.0.0.1"
+    dashboard_url: str = ""
 
 
 def config_from_env() -> Config:
@@ -87,6 +88,7 @@ def config_from_env() -> Config:
         trust_cf=e.get("TRUST_CF") == "1",
         public_host=e.get("PUBLIC_HOST", "0.0.0.0"),
         admin_host=e.get("ADMIN_HOST", "127.0.0.1"),
+        dashboard_url=e.get("DASHBOARD_URL", ""),
     )
 
 
@@ -216,6 +218,35 @@ class Store:
                 "UPDATE questions SET answer = ?, answered = ?, published = ? WHERE id = ?",
                 (text or None, answered, published, qid),
             )
+
+    def summary(self, now: datetime | None = None) -> dict:
+        now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+        with self.db() as c:
+            rows = c.execute(
+                "SELECT id, question, name, asked, answer FROM questions WHERE published = 0 ORDER BY id DESC"
+            ).fetchall()
+            published = c.execute("SELECT COUNT(*) FROM questions WHERE published = 1").fetchone()[0]
+            today, countries = c.execute(
+                "SELECT COUNT(*), COUNT(DISTINCT country) FROM visits WHERE day = ?", (now.date().isoformat(),)
+            ).fetchone()
+            total = c.execute("SELECT v FROM meta WHERE k = 'total'").fetchone()
+
+        def card(r: sqlite3.Row) -> dict:
+            return {
+                "id": r["id"],
+                "question": r["question"],
+                "name": r["name"],
+                "answer": r["answer"],
+                "ago": ago(r["asked"], now),
+                "dir": "rtl" if text_dir(r["answer"] or r["question"]) else "ltr",
+            }
+
+        return {
+            "waiting": [card(r) for r in rows if not r["answer"]],
+            "drafts": [card(r) for r in rows if r["answer"]],
+            "published": published,
+            "visitors": {"today": today, "countries": countries, "total": int(total[0]) if total else 0},
+        }
 
     def delete(self, qid: int) -> None:
         with self.db() as c:
@@ -402,6 +433,24 @@ button.del:hover { color: #ee8f72; border-color: transparent; }
 """
 
 
+def ago(stamp: str | None, now: datetime) -> str:
+    try:
+        then = datetime.fromisoformat(stamp or "")
+    except ValueError:
+        return ""
+    if then.tzinfo is None:
+        then = then.replace(tzinfo=timezone.utc)
+    s = max(0, int((now - then).total_seconds()))
+    if s < 60:
+        return "just now"
+    if s < 3600:
+        return f"{s // 60} min ago"
+    if s < 86400:
+        return f"{s // 3600} h ago"
+    d = s // 86400
+    return "yesterday" if d == 1 else f"{d} days ago"
+
+
 def esc(s) -> str:
     return html.escape(s or "", quote=True)
 
@@ -453,6 +502,16 @@ class Admin(Handler):
         self.send_header("Referrer-Policy", "same-origin")
         super().end_headers()
 
+    def from_dashboard(self) -> bool:
+        if not self.cfg.dashboard_url:
+            return False
+        d = urlsplit(self.cfg.dashboard_url)
+        return self.headers.get("Origin") == f"{d.scheme}://{d.netloc}" and self.headers.get("Sec-Fetch-Site") in (
+            "same-origin",
+            "same-site",
+            None,
+        )
+
     def same_origin(self) -> bool:
         site = self.headers.get("Sec-Fetch-Site")
         if site and site != "same-origin":
@@ -466,7 +525,10 @@ class Admin(Handler):
 
     @guarded
     def do_GET(self):
-        if self.path.split("?", 1)[0] != "/":
+        path = self.path.split("?", 1)[0]
+        if path == "/dashboard.json":
+            return self.send(200, self.store.summary(), {"Cache-Control": "no-store"})
+        if path != "/":
             return self.send(404, b"not found", content_type="text/plain")
         self.send(200, page(self.store.all()).encode(), {"Cache-Control": "no-store"}, "text/html; charset=utf-8")
 
@@ -475,7 +537,8 @@ class Admin(Handler):
         path = self.path.split("?", 1)[0]
         if path not in ("/answer", "/delete"):
             return self.send(404, b"not found", content_type="text/plain")
-        if not self.same_origin():
+        dashboard = self.from_dashboard()
+        if not dashboard and not self.same_origin():
             return self.send(403, b"forbidden", content_type="text/plain")
         raw = self.body()
         if raw is None:
@@ -489,7 +552,7 @@ class Admin(Handler):
             self.store.delete(qid)
         else:
             self.store.answer(qid, f.get("answer", ""), f.get("action", "save"))
-        self.send(303, None, {"Location": "/"})
+        self.send(303, None, {"Location": self.cfg.dashboard_url if dashboard else "/"})
 
 
 class Server(ThreadingHTTPServer):
