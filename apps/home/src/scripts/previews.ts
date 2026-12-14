@@ -11,7 +11,7 @@ export const FALLBACK: Record<DoorKey, string> = {
   books: 'what I read and what stayed',
   about: 'background, skills, current work',
   ask: 'anything, I answer here',
-  work: 'every project, with its source',
+  work: 'my projects, and sites I made for friends',
 };
 
 export function shortDay(iso: string): string {
@@ -37,7 +37,7 @@ export function doorLines(x: {
     books: x.book ? { k: 'reading', v: x.book.title } : { k: '', v: FALLBACK.books },
     about: x.now ? { k: 'now', v: x.now } : { k: '', v: FALLBACK.about },
     ask: askLine(x.answer?.question),
-    work: { k: 'github', v: FALLBACK.work },
+    work: { k: '', v: FALLBACK.work },
   };
 }
 

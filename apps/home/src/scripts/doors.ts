@@ -1,10 +1,21 @@
+import { afterLoad } from '@saeed/ui/visit';
 const art = [...document.querySelectorAll<HTMLImageElement>('.art img')];
 const credit = document.getElementById('credit')!;
 const body = document.body;
 const home = document.querySelector<HTMLElement>('.home')!;
 let opener: HTMLElement | null = null;
+let warm = false;
+
+function warmArt(): void {
+  if (warm) return;
+  warm = true;
+  for (const a of art) if (a.dataset.src) a.src = a.dataset.src;
+}
+
+afterLoad(() => ('requestIdleCallback' in window ? requestIdleCallback(warmArt, { timeout: 3000 }) : setTimeout(warmArt, 1200)));
 
 function showArt(k: string | null): void {
+  warmArt();
   let text = '';
   for (const a of art) {
     const on = a.dataset.k === k;
@@ -31,8 +42,9 @@ function open(panel: string, from: HTMLElement): void {
 }
 
 function close(): void {
-  const panel = ['about', 'ask'].find((p) => body.classList.contains(`p-${p}`));
+  const panel = ['about', 'ask', 'work'].find((p) => body.classList.contains(`p-${p}`));
   if (!panel) return;
+  showArt(null);
   body.classList.remove(`p-${panel}`);
   home.inert = false;
   setTimeout(() => {
@@ -53,6 +65,14 @@ for (const d of document.querySelectorAll<HTMLAnchorElement>('.door')) {
       open(d.dataset.panel!, d);
     });
   }
+}
+
+for (const a of document.querySelectorAll<HTMLAnchorElement>('.wk a[data-art]')) {
+  const k = a.dataset.art!;
+  a.addEventListener('mouseenter', () => showArt(k));
+  a.addEventListener('mouseleave', () => showArt(null));
+  a.addEventListener('focus', () => showArt(k));
+  a.addEventListener('blur', () => showArt(null));
 }
 
 for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', close);

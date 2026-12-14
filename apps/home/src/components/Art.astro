@@ -1,4 +1,5 @@
 ---
+import { MADE } from '../data/site';
 const art = [
   { k: 'blog', credit: "Kamāl al-Dīn al-Fārisī, notes on Ibn al-Haytham's Optics" },
   { k: 'books', credit: 'al-Ṣūfī, Book of Fixed Stars, the Great Bear' },
@@ -6,8 +7,10 @@ const art = [
   { k: 'ask', credit: "Taqī al-Dīn's observatory, Istanbul, 1577", true: true },
   { k: 'work', credit: 'al-Jazarī, the Elephant Clock' },
 ];
+const made = MADE.flatMap((g) => g.items).filter((m) => m.art);
 ---
 <div class="art" aria-hidden="true">
-  {art.map((a) => <img data-k={a.k} data-credit={a.credit} class:list={{ true: a.true }} src={`/art/${a.k}.jpg`} alt="" loading="lazy" decoding="async" />)}
+  {art.map((a) => <img data-k={a.k} data-credit={a.credit} class:list={{ true: a.true }} data-src={`/art/${a.k}.webp`} alt="" loading="lazy" decoding="async" />)}
+  {made.map((m) => <img data-k={`made-${m.k}`} data-credit={m.art!.credit} class:list={[m.art!.look !== 'glow' && m.art!.look, { true: m.art!.look !== 'glow' }]} data-src={m.art!.src} alt="" loading="lazy" decoding="async" />)}
   <div class="credit mono" id="credit"></div>
 </div>

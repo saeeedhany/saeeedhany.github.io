@@ -1,0 +1,23 @@
+---
+import { GITHUB_USER, MADE } from '../data/site';
+---
+<section class="panel" id="work" aria-label="work" hidden>
+  <h2 class="mono"><button class="back" type="button" data-close aria-label="back">&#8592;</button>work</h2>
+  {MADE.map((g) => (
+    <>
+      <div class="wk-cap mono">{g.title}</div>
+      <ul class="wk">
+        {g.items.map((m) => (
+          <li>
+            <a href={m.href} data-art={m.art ? `made-${m.k}` : undefined}>
+              <span class="w">{m.name}<sup>&#8599;</sup></span>
+              <span class="k mono">{m.tag}</span>
+              <span class="v">{m.line}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  ))}
+  <a class="wk-all mono" href={`https://github.com/${GITHUB_USER}`}>everything I build for myself, with its source, on github <span>&#8599;</span></a>
+</section>
