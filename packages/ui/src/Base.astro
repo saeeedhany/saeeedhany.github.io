@@ -12,6 +12,7 @@ interface Props {
   dir?: 'ltr' | 'rtl';
   count?: boolean;
   card?: Card;
+  ld?: string;
 }
 export interface Card {
   title: string;
@@ -21,7 +22,7 @@ export interface Card {
   cover?: string | null;
   home?: boolean;
 }
-const { title, description, canonical, lang = 'en', dir = 'ltr', count = true, card } = Astro.props;
+const { title, description, canonical, lang = 'en', dir = 'ltr', count = true, card, ld } = Astro.props;
 const url = canonical ? new URL(canonical) : null;
 const image = url && card ? `${url.origin}/og/${url.pathname.replace(/^\/|\/$/g, '') || 'index'}.png` : null;
 ---
@@ -54,6 +55,7 @@ const image = url && card ? `${url.origin}/og/${url.pathname.replace(/^\/|\/$/g,
       </>
     )}
     <title>{title}</title>
+    {ld && <script type="application/ld+json" set:html={ld} />}
     <ThemeBoot />
     <script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":["/*","https://saeed.cool/*","https://*.saeed.cool/*"]},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"https://*.saeed.cool/*.xml"}}]},"eagerness":"moderate"}]}</script>
     <slot name="head" />

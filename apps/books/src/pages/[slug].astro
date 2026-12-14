@@ -8,6 +8,7 @@ import { getBooks, type Book } from '../lib/collection';
 import { facts } from '../lib/books';
 import '../styles/books.css';
 import '../styles/page.css';
+import { graph, PERSON, ME } from '@saeed/ui/ld';
 
 export async function getStaticPaths() {
   const books = await getBooks();
@@ -19,14 +20,18 @@ const entry = (await getCollection('books')).find((e) => e.id === book.id)!;
 const { Content } = await render(entry);
 const rows = facts(book);
 const empty = !entry.body?.trim();
+const url = `https://books.saeed.cool/${book.slug}/`;
+const work = { '@type': 'Book', name: book.title, author: book.author.split(/,\s*|\s+and\s+/).map((name) => ({ '@type': 'Person', name })), ...(book.year ? { datePublished: String(book.year) } : {}), ...(book.cover ? { image: `https://books.saeed.cool${book.cover.src}` } : {}) };
+const ld = graph(PERSON, { '@type': 'WebPage', '@id': `${url}#page`, url, name: book.title, author: ME, about: work, ...(book.rating ? { review: { '@type': 'Review', author: ME, itemReviewed: work, reviewRating: { '@type': 'Rating', ratingValue: book.rating, bestRating: 5, worstRating: 1 } } } : {}) });
 ---
 <Base
   title={`${book.title}, Saeed's books`}
   description={book.description || `${book.title} by ${book.author}`}
   canonical={`https://books.saeed.cool/${book.slug}/`}
   card={{ title: book.title, kicker: 'books.saeed.cool', sub: `by ${book.author}`, cover: book.cover?.src ?? null }}
+  ld={ld}
 >
-  <div class="wrap">
+  <main class="wrap">
     <div class="top in">
       <Crumb here="books" href="/" />
     </div>
@@ -52,7 +57,7 @@ const empty = !entry.body?.trim();
         <a class="back" href="/">&#8592; all books</a>
       </div>
     </article>
-  </div>
+  </main>
 </Base>
 <script>
   import '../scripts/covers';

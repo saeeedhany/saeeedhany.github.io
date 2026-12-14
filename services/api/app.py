@@ -108,13 +108,20 @@ def config_from_env() -> Config:
 
 
 class Watch:
-    def __init__(self, sites: list[tuple[str, str]], timeout: float):
+    def __init__(self, sites: list[tuple[str, str]], timeout: float, store: "Store | None" = None):
         self.sites = sites
         self.timeout = timeout
+        self.store = store
         self.lock = threading.Lock()
         self.state: dict[str, str] = {}
+        self.since: dict[str, dict] = {}
         self.fails: dict[str, int] = {n: 0 for n, _ in sites}
         self.checked: str | None = None
+        saved = json.loads(store.get_meta("status") or "{}") if store else {}
+        for name, _ in sites:
+            if isinstance(saved.get(name), dict) and saved[name].get("state") in ("up", "down"):
+                self.state[name] = saved[name]["state"]
+                self.since[name] = {"at": saved[name]["at"], "back": bool(saved[name].get("back"))}
 
     def probe(self, url: str) -> bool:
         req = urllib.request.Request(url, headers={"User-Agent": "saeed.cool status"})
@@ -125,22 +132,31 @@ class Watch:
             return False
 
     def check(self) -> None:
+        changed = False
         for name, url in self.sites:
             ok = self.probe(url)
             with self.lock:
                 if ok:
                     self.fails[name] = 0
-                    self.state[name] = "up"
+                    new = "up"
                 else:
                     self.fails[name] += 1
-                    if self.fails[name] >= 2:
-                        self.state[name] = "down"
+                    new = "down" if self.fails[name] >= 2 else self.state.get(name)
+                old = self.state.get(name)
+                if new and new != old:
+                    self.state[name] = new
+                    at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                    self.since[name] = {"at": at, "back": old == "down"}
+                    changed = True
         with self.lock:
             self.checked = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            keep = {n: {"state": self.state[n], **self.since[n]} for n in self.state}
+        if changed and self.store:
+            self.store.put_meta("status", json.dumps(keep))
 
     def snapshot(self) -> dict:
         with self.lock:
-            return {"sites": dict(self.state), "checked": self.checked}
+            return {"sites": dict(self.state), "since": {n: dict(v) for n, v in self.since.items()}, "checked": self.checked}
 
     def forever(self, every: float) -> None:
         while True:
@@ -164,6 +180,15 @@ class Store:
         c = sqlite3.connect(self.path, timeout=10)
         c.row_factory = sqlite3.Row
         return c
+
+    def get_meta(self, k: str) -> str | None:
+        with self.db() as c:
+            r = c.execute("SELECT v FROM meta WHERE k = ?", (k,)).fetchone()
+            return r[0] if r else None
+
+    def put_meta(self, k: str, v: str) -> None:
+        with self.lock, self.db() as c:
+            c.execute("INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", (k, v))
 
     def who(self, ip: str) -> str:
         return hashlib.sha256((self.salt + ip).encode()).hexdigest()
@@ -427,7 +452,7 @@ class Public(Handler):
         if path == "/health":
             return self.send(200, {"ok": True}, self.cors())
         if path == "/status":
-            body = self.watch.snapshot() if self.watch else {"sites": {}, "checked": None}
+            body = self.watch.snapshot() if self.watch else {"sites": {}, "since": {}, "checked": None}
             return self.send(200, body, self.cors() | {"Cache-Control": "public, max-age=60"})
         if path == "/answers":
             return self.send(200, self.store.answers(), self.cors() | {"Cache-Control": "public, max-age=30"})
@@ -644,7 +669,7 @@ def sweeper(store: Store) -> None:
 def serve(cfg: Config) -> tuple[ThreadingHTTPServer, ThreadingHTTPServer]:
     store = Store(cfg.db)
     threading.Thread(target=sweeper, args=(store,), daemon=True).start()
-    watch = Watch(cfg.status_sites, cfg.status_timeout) if cfg.status_sites else None
+    watch = Watch(cfg.status_sites, cfg.status_timeout, store) if cfg.status_sites else None
     if watch:
         threading.Thread(target=watch.forever, args=(cfg.status_every,), daemon=True).start()
     return start(Public, cfg.public_host, cfg.public_port, cfg, store, watch), start(Admin, cfg.admin_host, cfg.admin_port, cfg, store)

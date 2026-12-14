@@ -5,12 +5,15 @@ import Row from '../components/Row.astro';
 import { getPosts } from '../lib/collection';
 import { byYear } from '../lib/posts';
 import '../styles/blog.css';
+import { graph, PERSON, ME } from '@saeed/ui/ld';
 const lede = 'Systems, C, the machine on my desk, and what I learn on the way. In English and in Arabic.';
-const groups = byYear(await getPosts());
+const posts = await getPosts();
+const groups = byYear(posts);
+const ld = graph(PERSON, { '@type': 'Blog', '@id': 'https://blog.saeed.cool/#blog', url: 'https://blog.saeed.cool/', name: 'Writing', description: lede, author: ME, inLanguage: ['en', 'ar'], blogPost: posts.map((p) => ({ '@id': `https://blog.saeed.cool/${p.slug}/#post` })) });
 ---
-<Base title="Writing, Saeed" description={lede} canonical="https://blog.saeed.cool/" card={{ title: 'Writing', kicker: 'blog.saeed.cool', sub: lede }}>
+<Base title="Writing, Saeed" description={lede} canonical="https://blog.saeed.cool/" card={{ title: 'Writing', kicker: 'blog.saeed.cool', sub: lede }} ld={ld}>
   <link slot="head" rel="alternate" type="application/rss+xml" title="Saeed ✰ / blog" href="/rss.xml" />
-  <div class="wrap">
+  <main class="wrap">
     <div class="top in">
       <Crumb here="blog" href="/" />
       <a class="rss mono" href="/rss.xml">rss</a>
@@ -33,7 +36,7 @@ const groups = byYear(await getPosts());
         </>
       ))}
     </div>
-  </div>
+  </main>
 </Base>
 <script>
   import '../scripts/index';

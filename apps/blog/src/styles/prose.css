@@ -66,3 +66,21 @@
 .end { align-items: baseline; }
 .end a { line-height: 20px; }
 .end small { line-height: 16px; }
+
+.prose .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.prose sup a[data-footnote-ref] { font-family: var(--mono); font-size: 11px; color: var(--star); background: none; padding: 0 1px; transition: color .3s; }
+.prose sup a[data-footnote-ref].hot { color: var(--fg); }
+.prose .footnotes { margin-top: 3.2em; padding-top: 1.4em; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.7; color: var(--dim); }
+.prose .footnotes ol { margin: 0; padding-inline-start: 1.2em; }
+.prose .footnotes p { margin: 0 0 .5em; }
+.prose .footnotes a[data-footnote-backref] { background: none; font-family: var(--mono); font-size: 12px; color: var(--faint); }
+.prose .sn { display: none; }
+@media (min-width: 1280px) {
+  .prose.side { position: relative; }
+  .prose .sn { display: block; margin: 0; position: absolute; inset-inline-start: calc(100% + 52px); width: 210px; padding-inline-start: 18px; font-size: 13px; line-height: 1.6; color: var(--dim); transition: color .3s var(--ease); }
+  .prose .sn p { margin: 0; }
+  .prose .sn p + p { margin-top: .5em; }
+  .prose .sn .n { position: absolute; inset-inline-start: 0; top: 0; font-size: 11px; line-height: 1.95; color: var(--star); }
+  .prose .sn.hot { color: var(--fg); }
+  .prose.side .footnotes { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; padding: 0; border: 0; }
+}

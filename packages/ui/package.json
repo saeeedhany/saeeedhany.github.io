@@ -11,6 +11,7 @@
     "./Crumb.astro": "./src/Crumb.astro",
     "./filter": "./src/filter.ts",
     "./zoom": "./src/zoom.ts",
-    "./visit": "./src/visit.ts"
+    "./visit": "./src/visit.ts",
+    "./ld": "./src/ld.ts"
   }
 }

@@ -6,13 +6,15 @@ import Cover from '../components/Cover.astro';
 import { getBooks } from '../lib/collection';
 import { counts, pad2, readingNow } from '../lib/books';
 import '../styles/books.css';
+import { graph, PERSON, ME } from '@saeed/ui/ld';
 const books = await getBooks();
+const ld = graph(PERSON, { '@type': 'CollectionPage', '@id': 'https://books.saeed.cool/#books', url: 'https://books.saeed.cool/', name: 'Books', author: ME, mainEntity: { '@type': 'ItemList', itemListElement: books.map((b, i) => ({ '@type': 'ListItem', position: i + 1, url: `https://books.saeed.cool/${b.slug}/`, name: b.title })) } });
 const now = readingNow(books);
 const c = counts(books);
 const tabs = ['all', 'read', 'reading', 'want'] as const;
 ---
-<Base title="Books, Saeed" description="What I read, what stayed, and what I would hand to a friend." canonical="https://books.saeed.cool/" card={{ title: 'Books', kicker: 'books.saeed.cool', sub: 'What I read, what stayed, and what I would hand to a friend.' }}>
-  <div class="wrap">
+<Base title="Books, Saeed" description="What I read, what stayed, and what I would hand to a friend." canonical="https://books.saeed.cool/" card={{ title: 'Books', kicker: 'books.saeed.cool', sub: 'What I read, what stayed, and what I would hand to a friend.' }} ld={ld}>
+  <main class="wrap">
     <div class="top in">
       <Crumb here="books" href="/" />
       <span class="count mono">{pad2(books.length)} books</span>
@@ -40,7 +42,7 @@ const tabs = ['all', 'read', 'reading', 'want'] as const;
     <div class="grid in" style="animation-delay:.24s">
       {books.map((b) => <Card book={b} />)}
     </div>
-  </div>
+  </main>
 </Base>
 <script>
   import '../scripts/index';

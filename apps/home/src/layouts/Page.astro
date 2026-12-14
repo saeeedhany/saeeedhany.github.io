@@ -1,7 +1,9 @@
 ---
 import Base from '@saeed/ui/Base.astro';
 import { INTRO } from '../data/site';
+import { graph, PERSON, ME } from '@saeed/ui/ld';
+const ld = graph({ ...PERSON, description: INTRO }, { '@type': 'WebSite', '@id': 'https://saeed.cool/#site', url: 'https://saeed.cool/', name: 'Saeed', author: ME });
 ---
-<Base count={false} title="Saeed" description={INTRO} canonical="https://saeed.cool/" card={{ title: 'Saeed', kicker: 'saeed.cool', sub: INTRO, home: true }}>
+<Base count={false} title="Saeed" description={INTRO} canonical="https://saeed.cool/" card={{ title: 'Saeed', kicker: 'saeed.cool', sub: INTRO, home: true }} ld={ld}>
   <slot />
 </Base>

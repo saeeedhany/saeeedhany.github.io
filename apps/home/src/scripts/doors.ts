@@ -31,7 +31,7 @@ function showArt(k: string | null): void {
 
 function open(panel: string, from: HTMLElement): void {
   opener = from;
-  rest = panel === 'about' ? 'desk' : null;
+  rest = panel === 'about' ? 'me' : null;
   showArt(rest);
   const el = document.getElementById(panel)!;
   el.hidden = false;
