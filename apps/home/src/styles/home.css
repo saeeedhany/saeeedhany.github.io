@@ -144,6 +144,8 @@ footer > .in { min-width: 0; }
 .graph { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-auto-columns: minmax(0, 1fr); gap: 3px; }
 .graph i { aspect-ratio: 1; border-radius: 2px; background: #141416; opacity: 0; animation: cell .5s var(--ease) forwards; }
 .graph i:hover { outline: 1px solid var(--fg); outline-offset: 1px; }
+.graph i:not(.l0):hover { cursor: pointer; }
+.graph-cap .go { color: var(--star); }
 .graph i { transition: background 1.1s var(--ease); }
 .graph i.l1 { background: color-mix(in oklab, var(--star) 9%, #151517); } .graph i.l2 { background: color-mix(in oklab, var(--star) 22%, #151517); } .graph i.l3 { background: color-mix(in oklab, var(--star) 45%, #151517); } .graph i.l4 { background: color-mix(in oklab, var(--star) 82%, #151517); }
 .graph i.last { position: relative; outline: 1px solid var(--star); outline-offset: 2px; }

@@ -4,5 +4,8 @@
     var h = new Date().getHours();
     var t = m ? m[1] : h >= 19 || h < 6 ? 'lapis' : 'gold';
     if (t !== 'gold') document.documentElement.dataset.theme = t;
+    addEventListener('pagereveal', function (e) {
+      if (e.viewTransition) document.documentElement.classList.add('vt');
+    });
   })();
 </script>

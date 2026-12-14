@@ -1,3 +1,7 @@
+import { GITHUB_USER } from '../data/site';
+
+export const dayUrl = (user: string, day: string) => `https://github.com/${user}?tab=overview&from=${day}&to=${day}`;
+
 const act = document.getElementById('act');
 const graph = document.getElementById('graph');
 const cap = document.getElementById('graph-cap');
@@ -12,7 +16,14 @@ if (graph && cap) {
     const i = (e.target as Element).closest<HTMLElement>('i[data-date]');
     if (!i) return;
     const n = Number(i.dataset.count);
-    cap.innerHTML = `<b>${n || 'no'}</b> contribution${n === 1 ? '' : 's'} on ${fmt(i.dataset.date!)}`;
+    cap.innerHTML = `<b>${n || 'no'}</b> contribution${n === 1 ? '' : 's'} on ${fmt(i.dataset.date!)}${n ? ' <span class="go">&#8599;</span>' : ''}`;
+  });
+  graph.addEventListener('click', (e) => {
+    const i = (e.target as Element).closest<HTMLElement>('i[data-date]');
+    if (!i || !Number(i.dataset.count)) return;
+    const url = dayUrl(GITHUB_USER, i.dataset.date!);
+    if (e.metaKey || e.ctrlKey) open(url, '_blank', 'noopener');
+    else location.href = url;
   });
   graph.addEventListener('mouseleave', () => {
     cap.innerHTML = idle;

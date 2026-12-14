@@ -25,6 +25,7 @@ const { title, description, canonical, lang = 'en', dir = 'ltr', count = true } 
     {canonical && <link rel="canonical" href={canonical} />}
     <title>{title}</title>
     <ThemeBoot />
+    <script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":["/*","https://saeed.cool/*","https://*.saeed.cool/*"]},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"https://*.saeed.cool/*.xml"}}]},"eagerness":"moderate"}]}</script>
     <slot name="head" />
   </head>
   <body data-count={count ? '' : undefined}>
