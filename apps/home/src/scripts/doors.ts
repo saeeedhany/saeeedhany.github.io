@@ -3,6 +3,7 @@ const art = [...document.querySelectorAll<HTMLImageElement>('.art img')];
 const credit = document.getElementById('credit')!;
 const body = document.body;
 const home = document.querySelector<HTMLElement>('.home')!;
+const PANELS = ['about', 'ask', 'work'];
 let opener: HTMLElement | null = null;
 let warm = false;
 
@@ -42,7 +43,7 @@ function open(panel: string, from: HTMLElement): void {
 }
 
 function close(): void {
-  const panel = ['about', 'ask', 'work'].find((p) => body.classList.contains(`p-${p}`));
+  const panel = PANELS.find((p) => body.classList.contains(`p-${p}`));
   if (!panel) return;
   showArt(null);
   body.classList.remove(`p-${panel}`);
@@ -76,6 +77,15 @@ for (const a of document.querySelectorAll<HTMLAnchorElement>('.wk a[data-art]'))
 }
 
 for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', close);
+const doors = [...document.querySelectorAll<HTMLAnchorElement>('.door')];
+const panelOpen = () => PANELS.some((p) => body.classList.contains(`p-${p}`));
+
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') close();
+  if (!/^[1-9]$/.test(e.key) || e.metaKey || e.ctrlKey || e.altKey || e.repeat || panelOpen()) return;
+  if ((e.target as Element).closest?.('input, textarea, select, [contenteditable]')) return;
+  const door = doors[Number(e.key) - 1];
+  if (!door) return;
+  e.preventDefault();
+  door.click();
 });

@@ -122,6 +122,10 @@ body.showing .tree-wrap { opacity: 0; }
 .subs a span { display: inline-block; line-height: 1; transition: transform .45s var(--ease); }
 .subs a:hover, .subs a.on { color: var(--fg); }
 .subs a:hover span { transform: translateX(-4px); }
+.subs .st { display: inline-block; width: 4px; height: 4px; margin-right: 9px; vertical-align: .2em; border-radius: 50%; opacity: 0; transition: opacity .8s var(--ease); }
+.subs a[data-st="up"] .st { background: var(--star); animation: breathe 4s ease-in-out infinite; }
+.subs a[data-st="down"] .st { box-shadow: inset 0 0 0 1px var(--faint); opacity: 1; }
+@keyframes breathe { 0%, 100% { opacity: .2; } 50% { opacity: .65; } }
 .tree svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .tree path { fill: none; stroke: #34343a; stroke-width: 1; transition: stroke .35s, opacity .35s; }
 .tree path.drawn { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 1.1s var(--ease) forwards; }
@@ -208,6 +212,11 @@ footer > .in { min-width: 0; }
 .vis-main { display: flex; flex-direction: column; justify-content: space-between; }
 .vis-main .cap { margin: 0; }
 .vis-n { font-size: clamp(30px, 3.2vw, 46px); font-weight: 300; letter-spacing: -.035em; line-height: .9; color: var(--fg); font-variant-numeric: tabular-nums; }
+.vis-n .num { display: inline-grid; justify-items: start; }
+.vis-n .num > * { grid-area: 1 / 1; transition: opacity .9s var(--ease), filter .9s var(--ease), transform .9s var(--ease); }
+.vis-n .ar { font-family: "Reem Kufi", sans-serif; font-weight: 500; letter-spacing: 0; opacity: 0; filter: blur(6px); transform: translateY(4px); }
+body:has(#name.alt) .vis-n .en { opacity: 0; filter: blur(6px); transform: translateY(-4px); }
+body:has(#name.alt) .vis-n .ar { opacity: 1; filter: none; transform: none; }
 .vis-n::before { content: "\2116\00a0"; font-size: .42em; letter-spacing: 0; color: var(--star); vertical-align: .9em; }
 .vis-prev { display: flex; font-size: 13.5px; color: var(--dim); line-height: 1.4; white-space: pre; overflow: hidden; }
 .vis-prev span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--fg); }

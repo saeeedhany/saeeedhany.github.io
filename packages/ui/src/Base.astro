@@ -34,6 +34,8 @@ const { title, description, canonical, lang = 'en', dir = 'ltr', count = true } 
       import './ready';
       import { afterLoad, sendVisit } from './visit';
       if ('count' in document.body.dataset) afterLoad(() => sendVisit());
+      const star = getComputedStyle(document.documentElement).getPropertyValue('--star').trim() || '#e8d9a8';
+      console.log(`%c\u2730 you're reading the source. it's all here:%c https://github.com/saeeedhany/saeeedhany.github.io`, `color:${star};font:12px ui-monospace,monospace`, 'font:12px ui-monospace,monospace');
     </script>
   </body>
 </html>

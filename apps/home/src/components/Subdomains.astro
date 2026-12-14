@@ -5,7 +5,7 @@ import { SUBDOMAINS } from '../data/site';
   <div class="aside-cap"><div class="cap mono">also on this domain</div></div>
   <div class="tree" id="tree">
     <ul class="subs mono">
-      {SUBDOMAINS.map((s) => <li><a href={s.href} data-d={s.line}><span>{s.name}</span></a></li>)}
+      {SUBDOMAINS.map((s) => <li><a href={s.href} data-d={s.line} data-n={s.name}><span><i class="st" aria-hidden="true"></i>{s.name}</span></a></li>)}
     </ul>
     <span></span>
     <svg id="branches" aria-hidden="true"></svg>
@@ -15,4 +15,5 @@ import { SUBDOMAINS } from '../data/site';
 </div>
 <script>
   import '../scripts/tree';
+  import '../scripts/status';
 </script>

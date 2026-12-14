@@ -18,7 +18,12 @@ afterLoad(() => sendVisit(API_URL).then((v) => {
     return;
   }
   const l = visitLines(v, new Date());
-  document.getElementById('vis-n')!.textContent = l.number;
+  const num = document.createElement('span');
+  num.className = 'num';
+  const ar = Object.assign(document.createElement('span'), { className: 'ar', lang: 'ar', textContent: l.numberAr });
+  ar.setAttribute('aria-hidden', 'true');
+  num.append(Object.assign(document.createElement('span'), { className: 'en', textContent: l.number }), ar);
+  document.getElementById('vis-n')!.replaceChildren(num);
   const prev = document.getElementById('vis-prev')!;
   prev.replaceChildren(...l.prev.map((t, i) => (i === 1 ? Object.assign(document.createElement('span'), { textContent: t }) : document.createTextNode(t))));
   const cap: Node[] = [b(String(l.today)), document.createTextNode(' today')];

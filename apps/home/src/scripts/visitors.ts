@@ -47,5 +47,5 @@ export function visitLines(v: Visit, now: Date) {
     const where = countryName(v.prev.country);
     prev = where ? ['before you: someone from ', where, `, ${when}`] : [`before you: someone, ${when}`];
   }
-  return { number: v.number.toLocaleString('en'), prev, today: v.today, countries: v.countries };
+  return { number: v.number.toLocaleString('en'), numberAr: v.number.toLocaleString('ar-EG'), prev, today: v.today, countries: v.countries };
 }

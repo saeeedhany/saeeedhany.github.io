@@ -12,12 +12,16 @@ const IDS = THEMES.map((t) => t.id);
 
 const isTheme = (v: string): v is ThemeId => (IDS as string[]).includes(v);
 
-export function parseThemeCookie(cookie: string): ThemeId {
+export function skyTheme(hour: number): ThemeId {
+  return hour >= 19 || hour < 6 ? 'lapis' : 'gold';
+}
+
+export function parseThemeCookie(cookie: string, fallback: ThemeId = 'gold'): ThemeId {
   for (const part of cookie.split(';')) {
     const [k, v] = part.trim().split('=');
     if (k === 'theme' && v && isTheme(v)) return v;
   }
-  return 'gold';
+  return fallback;
 }
 
 export function themeCookie(id: ThemeId, domain: string | null): string {

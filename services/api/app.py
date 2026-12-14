@@ -18,6 +18,7 @@ MAX_BODY = 4096
 ADMIN_MAX_BODY = 32768
 LIMIT_PER_HOUR = 3
 DEFAULT_ORIGINS = "https://saeed.cool,https://blog.saeed.cool,https://books.saeed.cool"
+DEFAULT_STATUS = ",".join(f"{n}=https://{n}.saeed.cool/" for n in ("mnemo", "pock", "ase", "dots", "seorg", "seopub"))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS questions (
@@ -74,6 +75,18 @@ class Config:
     public_host: str = "0.0.0.0"
     admin_host: str = "127.0.0.1"
     dashboard_url: str = ""
+    status_sites: list[tuple[str, str]] = field(default_factory=list)
+    status_every: float = 300
+    status_timeout: float = 15
+
+
+def sites_from(raw: str) -> list[tuple[str, str]]:
+    out = []
+    for part in raw.split(","):
+        name, _, url = part.strip().partition("=")
+        if name and url.startswith(("http://", "https://")):
+            out.append((name.strip(), url.strip()))
+    return out
 
 
 def config_from_env() -> Config:
@@ -89,7 +102,50 @@ def config_from_env() -> Config:
         public_host=e.get("PUBLIC_HOST", "0.0.0.0"),
         admin_host=e.get("ADMIN_HOST", "127.0.0.1"),
         dashboard_url=e.get("DASHBOARD_URL", ""),
+        status_sites=sites_from(e.get("STATUS_SITES", DEFAULT_STATUS)),
+        status_every=float(e.get("STATUS_EVERY", "300")),
     )
+
+
+class Watch:
+    def __init__(self, sites: list[tuple[str, str]], timeout: float):
+        self.sites = sites
+        self.timeout = timeout
+        self.lock = threading.Lock()
+        self.state: dict[str, str] = {}
+        self.fails: dict[str, int] = {n: 0 for n, _ in sites}
+        self.checked: str | None = None
+
+    def probe(self, url: str) -> bool:
+        req = urllib.request.Request(url, headers={"User-Agent": "saeed.cool status"})
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                return r.status < 400
+        except Exception:
+            return False
+
+    def check(self) -> None:
+        for name, url in self.sites:
+            ok = self.probe(url)
+            with self.lock:
+                if ok:
+                    self.fails[name] = 0
+                    self.state[name] = "up"
+                else:
+                    self.fails[name] += 1
+                    if self.fails[name] >= 2:
+                        self.state[name] = "down"
+        with self.lock:
+            self.checked = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+    def snapshot(self) -> dict:
+        with self.lock:
+            return {"sites": dict(self.state), "checked": self.checked}
+
+    def forever(self, every: float) -> None:
+        while True:
+            self.check()
+            time.sleep(every)
 
 
 class Store:
@@ -311,6 +367,7 @@ def guarded(fn):
 class Handler(BaseHTTPRequestHandler):
     cfg: Config
     store: Store
+    watch: "Watch | None" = None
     server_version = "chips"
     max_body = MAX_BODY
     sys_version = ""
@@ -369,6 +426,9 @@ class Public(Handler):
         path = self.path.split("?", 1)[0]
         if path == "/health":
             return self.send(200, {"ok": True}, self.cors())
+        if path == "/status":
+            body = self.watch.snapshot() if self.watch else {"sites": {}, "checked": None}
+            return self.send(200, body, self.cors() | {"Cache-Control": "public, max-age=60"})
         if path == "/answers":
             return self.send(200, self.store.answers(), self.cors() | {"Cache-Control": "public, max-age=30"})
         self.send(404, {"error": "not found"}, self.cors())
@@ -563,8 +623,8 @@ class Server(ThreadingHTTPServer):
         pass
 
 
-def start(handler: type, host: str, port: int, cfg: Config, store: Store) -> ThreadingHTTPServer:
-    h = type(handler.__name__, (handler,), {"cfg": cfg, "store": store, "timeout": cfg.timeout})
+def start(handler: type, host: str, port: int, cfg: Config, store: Store, watch: Watch | None = None) -> ThreadingHTTPServer:
+    h = type(handler.__name__, (handler,), {"cfg": cfg, "store": store, "watch": watch, "timeout": cfg.timeout})
     server = Server((host, port), h)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
@@ -584,7 +644,10 @@ def sweeper(store: Store) -> None:
 def serve(cfg: Config) -> tuple[ThreadingHTTPServer, ThreadingHTTPServer]:
     store = Store(cfg.db)
     threading.Thread(target=sweeper, args=(store,), daemon=True).start()
-    return start(Public, cfg.public_host, cfg.public_port, cfg, store), start(Admin, cfg.admin_host, cfg.admin_port, cfg, store)
+    watch = Watch(cfg.status_sites, cfg.status_timeout) if cfg.status_sites else None
+    if watch:
+        threading.Thread(target=watch.forever, args=(cfg.status_every,), daemon=True).start()
+    return start(Public, cfg.public_host, cfg.public_port, cfg, store, watch), start(Admin, cfg.admin_host, cfg.admin_port, cfg, store)
 
 
 def main() -> None:

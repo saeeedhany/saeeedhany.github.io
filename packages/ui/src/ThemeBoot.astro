@@ -1,6 +1,8 @@
 <script is:inline>
   (function () {
-    var m = document.cookie.match(/(?:^|;\s*)theme=(lapis|malachite|vermilion|rose)(?:;|$)/);
-    if (m) document.documentElement.dataset.theme = m[1];
+    var m = document.cookie.match(/(?:^|;\s*)theme=(gold|lapis|malachite|vermilion|rose)(?:;|$)/);
+    var h = new Date().getHours();
+    var t = m ? m[1] : h >= 19 || h < 6 ? 'lapis' : 'gold';
+    if (t !== 'gold') document.documentElement.dataset.theme = t;
   })();
 </script>

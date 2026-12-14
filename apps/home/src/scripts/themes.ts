@@ -1,9 +1,9 @@
-import { applyTheme, nextTheme, parseThemeCookie, type ThemeId } from '@saeed/ui/themes';
+import { applyTheme, nextTheme, parseThemeCookie, skyTheme, type ThemeId } from '@saeed/ui/themes';
 
 const buttons = [...document.querySelectorAll<HTMLButtonElement>('#themes button')];
 const tname = document.getElementById('tname')!;
 const star = document.querySelector<HTMLElement>('#name .star');
-let current: ThemeId = parseThemeCookie(document.cookie);
+let current: ThemeId = parseThemeCookie(document.cookie, skyTheme(new Date().getHours()));
 
 function show(id: ThemeId, animate: boolean): void {
   for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.t === id));
