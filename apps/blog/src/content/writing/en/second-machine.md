@@ -94,7 +94,7 @@ services:
     command: tunnel --no-autoupdate run
 ```
 
-compose.yaml, trimmed to the parts that matter
+*compose.yaml, trimmed to the parts that matter*
 
 AdGuard and Syncthing use the host network. AdGuard has to answer DNS on port 53 for real clients, and Syncthing finds devices on the local network with broadcasts, both of which are painful through Docker's own networking. Glance, the api and the tunnel use it for the opposite reason: they talk to each other on `127.0.0.1`, an address nothing outside chips can reach. ntfy and the watchdog stay in Docker's network and publish only the one port they need.
 
@@ -155,7 +155,7 @@ dns:
   enable_dnssec: true
 ```
 
-adguard/conf/AdGuardHome.yaml, the parts I changed
+*adguard/conf/AdGuardHome.yaml, the parts I changed*
 
 **Optimistic cache** answers straight from the cache even when an entry has expired, and refreshes it in the background. Most lookups end up taking a few milliseconds. **Fallback DNS** covers the moment the main upstream is slow, so one hiccup on chips's WiFi doesn't turn into a page that hangs.
 
@@ -186,7 +186,7 @@ COPY watchdog.py /watchdog.py
 CMD ["python3", "-u", "/watchdog.py"]
 ```
 
-watchdog/Dockerfile, all of it
+*watchdog/Dockerfile, all of it*
 
 It reads the Docker socket and a few files from the host, and sends a notification when:
 
@@ -216,7 +216,7 @@ for name in expected | set(current):
             notify(f"{name} is down", f"{name} on chips is {problem}.")
 ```
 
-watchdog/watchdog.py, the container check trimmed
+*watchdog/watchdog.py, the container check trimmed*
 
 A service has to be down for two checks in a row before I hear about it, so a restart during an update doesn't wake me up. Adding a service to the compose file is enough for it to be watched. When I added the api and the tunnel later, I didn't touch the watchdog at all.
 
@@ -236,7 +236,7 @@ for ref in sorted(set(ASSET_REF.findall(body.decode("utf-8", "replace")))):
         empty.append(asset.rsplit("/", 1)[-1])
 ```
 
-watchdog/watchdog.py, the site check trimmed
+*watchdog/watchdog.py, the site check trimmed*
 
 That rule comes from a real bad night. After a deploy, the host served some files with nothing in them. Every page answered with 200, so a normal uptime check said all was fine, while the blog loaded without its styles and the feed was empty. Now that shows up on the dashboard and on my phone within ten minutes.
 
@@ -290,7 +290,7 @@ Four ideas got it there.
 }
 ```
 
-glance/assets/user.css
+*glance/assets/user.css*
 
 **A status bar at the top.** The header works like my dwm bar: the state of everything on the left, small readings on the right, the machine on one row and the website on the one below. The headline picks the most important thing. A problem comes first and says what is wrong. Then a question waiting for an answer, which you can click to jump to it. Otherwise it says "All good". You can read it from across the room.
 
@@ -317,7 +317,7 @@ GLANCE
 }
 ```
 
-lib/targets/glance.sh, trimmed
+*lib/targets/glance.sh, trimmed*
 
 Glance reloads the file on its own. Switching my desktop theme recolors the page on my phone a second later. If chips is off, the theme command says so and moves on, and it gets the new colors next time.
 
@@ -340,7 +340,7 @@ PermitRootLogin no
 AllowUsers you@100.64.0.0/10 you@fd7a:115c:a1e0::/48 you@192.168.0.0/16
 ```
 
-/etc/ssh/sshd_config.d/
+*/etc/ssh/sshd_config.d/*
 
 The two odd ranges are the addresses Tailscale gives out, so SSH answers from the tailnet and the home network and nowhere else. Combined with the login alerts, I'd know about any login.
 
@@ -354,7 +354,7 @@ The two odd ranges are the addresses Tailscale gives out, so SSH answers from th
 { "ip": "127.0.0.1" }
 ```
 
-/etc/docker/daemon.json
+*/etc/docker/daemon.json*
 
 chips is the opposite case: its dashboard and ntfy are meant to be reached by my other devices, so they stay published, and the tailnet is how those devices get there.
 
