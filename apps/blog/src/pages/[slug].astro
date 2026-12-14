@@ -21,7 +21,8 @@ const parts = metaParts(post);
 const { older, newer } = neighbors(posts, post.id);
 const label = (p: Post, kind: 'prev' | 'next') => (p.lang === 'ar' ? (kind === 'prev' ? 'السابق' : 'التالي') : kind === 'prev' ? 'previous' : 'next');
 ---
-<Base title={`${post.title}, Saeed`} description={post.description ?? post.title} canonical={`https://blog.saeed.cool/${post.slug}/`} lang={post.lang} dir={ar ? 'rtl' : 'ltr'}>
+<Base title={`${post.title}, Saeed`} description={post.description ?? post.title} canonical={`https://blog.saeed.cool/${post.slug}/`} lang={post.lang} dir={ar ? 'rtl' : 'ltr'} card={{ title: post.title, kicker: 'blog.saeed.cool', sub: parts.slice(0, 2).join('  ·  '), lang: post.lang }}>
+  <div class="reading" aria-hidden="true"></div>
   <div class="wrap">
     <div class="top in" dir="ltr" lang="en">
       <Crumb here="blog" href="/" />
@@ -44,5 +45,8 @@ const label = (p: Post, kind: 'prev' | 'next') => (p.lang === 'ar' ? (kind === '
 </Base>
 <script>
   import { initZoom } from '@saeed/ui/zoom';
+  import { initCode, initHeadings } from '../scripts/post';
   initZoom('.prose figure img');
+  initCode(document);
+  initHeadings(document);
 </script>

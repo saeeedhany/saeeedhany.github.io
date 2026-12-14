@@ -8,7 +8,7 @@ import '../styles/blog.css';
 const lede = 'Systems, C, the machine on my desk, and what I learn on the way. In English and in Arabic.';
 const groups = byYear(await getPosts());
 ---
-<Base title="Writing, Saeed" description={lede} canonical="https://blog.saeed.cool/">
+<Base title="Writing, Saeed" description={lede} canonical="https://blog.saeed.cool/" card={{ title: 'Writing', kicker: 'blog.saeed.cool', sub: lede }}>
   <link slot="head" rel="alternate" type="application/rss+xml" title="Saeed ✰ / blog" href="/rss.xml" />
   <div class="wrap">
     <div class="top in">

@@ -24,6 +24,7 @@ const empty = !entry.body?.trim();
   title={`${book.title}, Saeed's books`}
   description={book.description || `${book.title} by ${book.author}`}
   canonical={`https://books.saeed.cool/${book.slug}/`}
+  card={{ title: book.title, kicker: 'books.saeed.cool', sub: `by ${book.author}`, cover: book.cover?.src ?? null }}
 >
   <div class="wrap">
     <div class="top in">

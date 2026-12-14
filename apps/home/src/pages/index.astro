@@ -10,7 +10,7 @@ import Visitors from '../components/Visitors.astro';
 import Subdomains from '../components/Subdomains.astro';
 import Activity from '../components/Activity.astro';
 import Themes from '../components/Themes.astro';
-import { INTRO } from '../data/site';
+import { INTRO, TIME_ZONE } from '../data/site';
 import '../styles/home.css';
 ---
 <Page>
@@ -19,6 +19,7 @@ import '../styles/home.css';
       <div class="ident">
         <Name />
         <p class="lede in" style="animation-delay:.15s">{INTRO}</p>
+        <p class="clock mono" id="clock" data-zone={TIME_ZONE}></p>
       </div>
       <Themes />
     </header>
@@ -45,4 +46,7 @@ import '../styles/home.css';
 <script>
   import '../scripts/doors';
   import '../scripts/fit';
+  import { startClock } from '../scripts/clock';
+  const clock = document.getElementById('clock');
+  if (clock?.dataset.zone) startClock(clock, clock.dataset.zone);
 </script>

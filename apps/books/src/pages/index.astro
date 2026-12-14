@@ -11,7 +11,7 @@ const now = readingNow(books);
 const c = counts(books);
 const tabs = ['all', 'read', 'reading', 'want'] as const;
 ---
-<Base title="Books, Saeed" description="What I read, what stayed, and what I would hand to a friend." canonical="https://books.saeed.cool/">
+<Base title="Books, Saeed" description="What I read, what stayed, and what I would hand to a friend." canonical="https://books.saeed.cool/" card={{ title: 'Books', kicker: 'books.saeed.cool', sub: 'What I read, what stayed, and what I would hand to a friend.' }}>
   <div class="wrap">
     <div class="top in">
       <Crumb here="books" href="/" />

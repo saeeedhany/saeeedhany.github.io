@@ -11,8 +11,19 @@ interface Props {
   lang?: 'en' | 'ar';
   dir?: 'ltr' | 'rtl';
   count?: boolean;
+  card?: Card;
 }
-const { title, description, canonical, lang = 'en', dir = 'ltr', count = true } = Astro.props;
+export interface Card {
+  title: string;
+  kicker: string;
+  sub?: string;
+  lang?: 'en' | 'ar';
+  cover?: string | null;
+  home?: boolean;
+}
+const { title, description, canonical, lang = 'en', dir = 'ltr', count = true, card } = Astro.props;
+const url = canonical ? new URL(canonical) : null;
+const image = url && card ? `${url.origin}/og/${url.pathname.replace(/^\/|\/$/g, '') || 'index'}.png` : null;
 ---
 <!doctype html>
 <html lang={lang} dir={dir}>
@@ -23,6 +34,25 @@ const { title, description, canonical, lang = 'en', dir = 'ltr', count = true } 
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e8d9a8' d='M16 2l4.1 8.9 9.7 1.1-7.2 6.6 2 9.6L16 23.3l-8.6 4.9 2-9.6L2.2 12l9.7-1.1z'/%3E%3C/svg%3E" />
     {canonical && <link rel="canonical" href={canonical} />}
+    {url && (
+      <>
+        <meta property="og:site_name" content={url.host} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:title" content={card?.title ?? title} />
+        <meta property="og:description" content={description} />
+      </>
+    )}
+    {image && (
+      <>
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={card!.title} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="x-card" content={JSON.stringify(card)} />
+      </>
+    )}
     <title>{title}</title>
     <ThemeBoot />
     <script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":["/*","https://saeed.cool/*","https://*.saeed.cool/*"]},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"https://*.saeed.cool/*.xml"}}]},"eagerness":"moderate"}]}</script>

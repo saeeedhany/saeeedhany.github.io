@@ -17,9 +17,28 @@
 .prose li::marker { color: var(--faint); }
 .prose code { font-family: "Geist Mono", monospace; font-size: .86em; background: #151517; padding: 2px 6px; border-radius: 4px; }
 .prose pre { background-color: #151517 !important; border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; font-size: 13.5px; line-height: 1.65; overflow-x: auto; }
+.prose .code { position: relative; }
+.prose .code pre { margin: 0; }
+.prose .copy { position: absolute; top: 9px; right: 9px; background: #151517; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 11px; color: var(--dim); cursor: pointer; opacity: 0; transition: opacity .3s, color .3s, border-color .3s; }
+.prose .code:hover .copy, .prose .copy:focus-visible { opacity: 1; }
+.prose .copy:hover { color: var(--fg); border-color: #2c2c30; }
+.prose .copy.done { color: var(--star); opacity: 1; }
+@media (hover: none) { .prose .copy { opacity: .8; } }
+.prose .hl { background: none; padding: 0; margin-inline-start: .45em; font-size: .62em; font-weight: 400; color: var(--faint); text-decoration: none; opacity: 0; transition: opacity .3s, color .3s; vertical-align: .12em; white-space: nowrap; }
+.prose :is(h2, h3):hover .hl, .prose .hl:focus-visible { opacity: 1; }
+.prose .hl:hover { color: var(--star); }
+.prose .hl.done { color: var(--star); opacity: 1; }
+.prose :is(h2, h3)[id] { scroll-margin-top: 24px; }
+.reading { display: none; }
+@supports (animation-timeline: scroll()) {
+  .reading { display: block; position: fixed; z-index: 45; top: 0; left: 0; right: 0; height: 1px; background: var(--star); opacity: .75; transform-origin: 0 50%; transform: scaleX(0); animation: read linear both; }
+  html .reading { animation-timeline: scroll(root); }
+  [dir="rtl"] .reading { transform-origin: 100% 50%; }
+}
+@keyframes read { to { transform: scaleX(1); } }
 .prose pre code { background: none; padding: 0; border-radius: 0; font-size: inherit; }
-.prose pre + p:has(> em:only-child) { margin-top: 10px; font-size: 12px; color: var(--dim); font-family: "Geist Mono", monospace; }
-.prose pre + p:has(> em:only-child) em { font-style: normal; }
+.prose :is(pre, .code) + p:has(> em:only-child) { margin-top: 10px; font-size: 12px; color: var(--dim); font-family: "Geist Mono", monospace; }
+.prose :is(pre, .code) + p:has(> em:only-child) em { font-style: normal; }
 .prose hr { border: 0; height: 22px; margin: 2.4em 0; text-align: center; }
 .prose hr::after { content: "\2730"; color: var(--faint); font-size: 13px; }
 .prose figure { margin: 2.2em -60px; }

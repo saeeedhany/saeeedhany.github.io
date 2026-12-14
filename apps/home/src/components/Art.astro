@@ -7,10 +7,12 @@ const art = [
   { k: 'ask', credit: "Taqī al-Dīn's observatory, Istanbul, 1577", true: true },
   { k: 'work', credit: 'al-Jazarī, the Elephant Clock' },
 ];
+const desk = { k: 'desk', src: '/art/desk.webp', credit: 'my desk, where most of this gets made' };
 const made = MADE.flatMap((g) => g.items).filter((m) => m.art);
 ---
 <div class="art" aria-hidden="true">
   {art.map((a) => <img data-k={a.k} data-credit={a.credit} class:list={{ true: a.true }} data-src={`/art/${a.k}.webp`} alt="" loading="lazy" decoding="async" />)}
   {made.map((m) => <img data-k={`made-${m.k}`} data-credit={m.art!.credit} class:list={[m.art!.look !== 'glow' && m.art!.look, { true: m.art!.look !== 'glow' }]} data-src={m.art!.src} alt="" loading="lazy" decoding="async" />)}
+  <img data-k={desk.k} data-credit={desk.credit} class="true desk" data-src={desk.src} alt="" loading="lazy" decoding="async" />
   <div class="credit mono" id="credit"></div>
 </div>

@@ -6,6 +6,7 @@ const home = document.querySelector<HTMLElement>('.home')!;
 const PANELS = ['about', 'ask', 'work'];
 let opener: HTMLElement | null = null;
 let warm = false;
+let rest: string | null = null;
 
 function warmArt(): void {
   if (warm) return;
@@ -30,7 +31,8 @@ function showArt(k: string | null): void {
 
 function open(panel: string, from: HTMLElement): void {
   opener = from;
-  showArt(null);
+  rest = panel === 'about' ? 'desk' : null;
+  showArt(rest);
   const el = document.getElementById(panel)!;
   el.hidden = false;
   home.inert = true;
@@ -45,6 +47,7 @@ function open(panel: string, from: HTMLElement): void {
 function close(): void {
   const panel = PANELS.find((p) => body.classList.contains(`p-${p}`));
   if (!panel) return;
+  rest = null;
   showArt(null);
   body.classList.remove(`p-${panel}`);
   home.inert = false;
@@ -57,9 +60,9 @@ function close(): void {
 for (const d of document.querySelectorAll<HTMLAnchorElement>('.door')) {
   const k = d.dataset.k!;
   d.addEventListener('mouseenter', () => showArt(k));
-  d.addEventListener('mouseleave', () => showArt(null));
+  d.addEventListener('mouseleave', () => showArt(rest));
   d.addEventListener('focus', () => showArt(k));
-  d.addEventListener('blur', () => showArt(null));
+  d.addEventListener('blur', () => showArt(rest));
   if (d.dataset.panel) {
     d.addEventListener('click', (e) => {
       e.preventDefault();
@@ -71,9 +74,9 @@ for (const d of document.querySelectorAll<HTMLAnchorElement>('.door')) {
 for (const a of document.querySelectorAll<HTMLAnchorElement>('.wk a[data-art]')) {
   const k = a.dataset.art!;
   a.addEventListener('mouseenter', () => showArt(k));
-  a.addEventListener('mouseleave', () => showArt(null));
+  a.addEventListener('mouseleave', () => showArt(rest));
   a.addEventListener('focus', () => showArt(k));
-  a.addEventListener('blur', () => showArt(null));
+  a.addEventListener('blur', () => showArt(rest));
 }
 
 for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', close);
