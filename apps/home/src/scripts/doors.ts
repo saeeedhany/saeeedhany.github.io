@@ -40,7 +40,7 @@ function open(panel: string, from: HTMLElement): void {
   setTimeout(() => {
     if (!body.classList.contains(`p-${panel}`)) return;
     const q = document.getElementById('q') as HTMLTextAreaElement | null;
-    (panel === 'ask' && q && !q.disabled ? q : el.querySelector<HTMLElement>('[data-close]'))?.focus();
+    (panel === 'ask' && q && !q.disabled ? q : el.querySelector<HTMLElement>('[data-close]'))?.focus({ preventScroll: true });
   }, 500);
 }
 

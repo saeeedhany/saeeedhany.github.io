@@ -21,7 +21,10 @@ import '../styles/home.css';
         <p class="lede in" style="animation-delay:.15s">{INTRO}</p>
         <p class="clock mono" id="clock" data-zone={TIME_ZONE}></p>
       </div>
-      <Themes />
+      <div class="side">
+        <Themes />
+        <button class="heard mono" id="heard" type="button" hidden><span class="k">asked</span><span class="v"></span></button>
+      </div>
     </header>
     <div class="stage">
       <main>
@@ -47,6 +50,23 @@ import '../styles/home.css';
   import '../scripts/doors';
   import '../scripts/fit';
   import { startClock } from '../scripts/clock';
+  import { startHeard } from '../scripts/heard';
+  import { watchEdges } from '../scripts/edges';
+  document.querySelectorAll<HTMLElement>('.panel').forEach(watchEdges);
+  const heard = document.getElementById('heard') as HTMLButtonElement | null;
+  const qa = document.getElementById('qa');
+  if (heard && qa) {
+    startHeard(heard, qa, (i) => {
+      document.querySelector<HTMLElement>('.door[data-k=ask]')?.click();
+      setTimeout(() => {
+        const li = qa.children[i] as HTMLElement | undefined;
+        if (!li) return;
+        li.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        li.classList.add('hot');
+        setTimeout(() => li.classList.remove('hot'), 2400);
+      }, 560);
+    });
+  }
   const clock = document.getElementById('clock');
   if (clock?.dataset.zone) startClock(clock, clock.dataset.zone);
 </script>
