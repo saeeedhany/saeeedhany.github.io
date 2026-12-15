@@ -81,7 +81,9 @@ export function closest(entries: Entry[], host: string, path: string): Entry | n
     }
     for (const c of [fold(slugOf(e.u)), fold(e.t)]) {
       if (!c) continue;
-      const r = 1 - distance(want, c) / Math.max(want.length, c.length) + (h === host ? 0.05 : 0);
+      const near = 1 - distance(want, c) / Math.max(want.length, c.length);
+      const part = Math.min(want.length, c.length) >= 4 && (want.includes(c) || c.includes(want)) ? 0.7 + 0.2 * (Math.min(want.length, c.length) / Math.max(want.length, c.length)) : 0;
+      const r = Math.max(near, part) + (h === host ? 0.05 : 0);
       if (!best || r > best.r) best = { e, r };
     }
   }
