@@ -7,6 +7,7 @@ import { metaParts, neighbors, slugOf } from '../lib/posts';
 import '../styles/blog.css';
 import '../styles/prose.css';
 import { graph, PERSON, ME } from '@saeed/ui/ld';
+import { relatedBook, relatedPosts } from '../lib/related';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -22,6 +23,10 @@ const parts = metaParts(post);
 const { older, newer } = neighbors(posts, post.id);
 const url = `https://blog.saeed.cool/${post.slug}/`;
 const ld = graph(PERSON, { '@type': 'BlogPosting', '@id': `${url}#post`, url, mainEntityOfPage: url, headline: post.title, description: post.description ?? post.title, datePublished: post.date.toISOString().slice(0, 10), inLanguage: post.lang, author: ME, publisher: ME, image: `https://blog.saeed.cool/og/${post.slug}.png`, timeRequired: `PT${post.minutes}M`, isPartOf: { '@id': 'https://blog.saeed.cool/#blog' }, ...(post.tags.length ? { keywords: post.tags.join(', ') } : {}) });
+const more = relatedPosts(posts, post, [older?.id, newer?.id].filter((x): x is string => !!x));
+const shelf = (await getCollection('shelf', (e) => !e.data.draft)).map((e) => ({ ...e.data, slug: e.id.split('/').pop()! }));
+const book = relatedBook(shelf, post.tags);
+const day = (d: Date, lang: string) => d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const label = (p: Post, kind: 'prev' | 'next') => (p.lang === 'ar' ? (kind === 'prev' ? 'السابق' : 'التالي') : kind === 'prev' ? 'previous' : 'next');
 ---
 <Base title={`${post.title}, Saeed`} description={post.description ?? post.title} canonical={`https://blog.saeed.cool/${post.slug}/`} lang={post.lang} dir={ar ? 'rtl' : 'ltr'} card={{ title: post.title, kicker: 'blog.saeed.cool', sub: parts.slice(0, 2).join('  ·  '), lang: post.lang }} ld={ld}>
@@ -38,6 +43,19 @@ const label = (p: Post, kind: 'prev' | 'next') => (p.lang === 'ar' ? (kind === '
       <h1>{post.title}</h1>
       {post.description && <p class="lede">{post.description}</p>}
       <div class="prose" lang={post.lang}><Content /></div>
+      {(more.length > 0 || book) && (
+        <section class="more" aria-label={ar ? 'اقرأ أيضا' : 'keep reading'}>
+          <h2 class="mono">{ar ? 'اقرأ أيضا' : 'keep reading'}</h2>
+          <ul>
+            {more.map((p) => (
+              <li><a href={`/${p.slug}/`} lang={p.lang} dir={p.lang === 'ar' ? 'rtl' : 'ltr'}><span class="t">{p.title}</span><span class="d mono" lang={p.lang}>{day(p.date, p.lang)}</span></a></li>
+            ))}
+            {book && (
+              <li class="bk"><a href={`https://books.saeed.cool/${book.slug}/`} dir="ltr" lang="en"><span class="t">{book.title}</span><span class="d mono">{ar ? 'من الرف' : 'from the shelf'}, {book.author.split(/,\s*/)[0]}</span></a></li>
+            )}
+          </ul>
+        </section>
+      )}
       <nav class="end">
         <a href="/" data-back><small>{ar ? '→ رجوع' : '← back'}</small>{ar ? 'كل الكتابات' : 'all writing'}</a>
         {older && <a href={`/${older.slug}/`} rel="prev" lang={older.lang} dir={older.lang === 'ar' ? 'rtl' : 'ltr'}><small>{label(older, 'prev')}</small>{older.title}</a>}

@@ -1,5 +1,6 @@
 ---
 import ThemeBoot from './ThemeBoot.astro';
+import Find from './Find.astro';
 import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
@@ -63,12 +64,13 @@ const image = url && card ? `${url.origin}/og/${url.pathname.replace(/^\/|\/$/g,
   <body data-count={count ? '' : undefined}>
     <div class="grain"></div>
     <slot />
+    <Find />
     <script>
       import './ready';
       import { afterLoad, sendVisit } from './visit';
       if ('count' in document.body.dataset) afterLoad(() => sendVisit());
       const star = getComputedStyle(document.documentElement).getPropertyValue('--star').trim() || '#e8d9a8';
-      console.log(`%c\u2730 you're reading the source. it's all here:%c https://github.com/saeeedhany/saeeedhany.github.io`, `color:${star};font:12px ui-monospace,monospace`, 'font:12px ui-monospace,monospace');
+      console.log(`%c\u2730 you're reading the source. it's all here:%c https://github.com/saeeedhany/saeeedhany.github.io%c\npress / to jump anywhere`, `color:${star};font:12px ui-monospace,monospace`, 'font:12px ui-monospace,monospace', `color:${star};font:12px ui-monospace,monospace`);
     </script>
   </body>
 </html>

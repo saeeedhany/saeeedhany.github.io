@@ -16,3 +16,9 @@ button, input, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
 }
+@media print {
+  :root:root, :root:root[data-theme] { color-scheme: light; --bg: #fff; --glow: #fff; --fg: #111; --dim: #3a3a3a; --faint: #666; --line: #d6d6d6; --star: #111; --body: #1a1a1a; }
+  html { background: #fff; }
+  .grain { display: none; }
+  .in { animation: none !important; opacity: 1 !important; transform: none !important; }
+}

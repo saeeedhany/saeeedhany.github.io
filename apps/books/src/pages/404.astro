@@ -1,6 +1,7 @@
 ---
 import Base from '@saeed/ui/Base.astro';
 import Crumb from '@saeed/ui/Crumb.astro';
+import Maybe from '@saeed/ui/Maybe.astro';
 import '../styles/books.css';
 ---
 <Base count={false} title="Not on the shelf, Saeed" description="This page does not exist.">
@@ -11,6 +12,7 @@ import '../styles/books.css';
     <section class="lost in" style="animation-delay:.08s">
       <h1>Not on the shelf.</h1>
       <p><a href="/">all books &#8594;</a></p>
+      <Maybe />
     </section>
   </main>
 </Base>

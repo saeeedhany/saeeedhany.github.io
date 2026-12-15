@@ -14,4 +14,15 @@ const writing = defineCollection({
   }),
 });
 
-export const collections = { writing };
+const shelf = defineCollection({
+  loader: glob({ base: process.env.BOOKS_CONTENT ?? '../books/src/content/books', pattern: '**/*.md' }),
+  schema: z.object({
+    title: z.string(),
+    author: z.string(),
+    status: z.string(),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { writing, shelf };

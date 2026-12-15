@@ -1,0 +1,40 @@
+<dialog class="find" id="find" aria-label="search the site" lang="en" dir="ltr">
+  <div class="find-in">
+    <input id="find-q" type="text" placeholder="jump to a post, a book, a page" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="find-list" aria-autocomplete="list" aria-label="search the site" />
+    <kbd class="mono">esc</kbd>
+  </div>
+  <ul id="find-list" role="listbox" aria-label="results"></ul>
+  <p class="find-note mono" id="find-note" role="status"></p>
+</dialog>
+<script>
+  import { initFind } from './find';
+  initFind();
+</script>
+<style is:global>
+  .find { margin: 16vh auto auto; width: min(580px, 92vw); max-height: 70vh; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in oklab, var(--bg) 94%, #fff); color: var(--fg); box-shadow: 0 30px 80px rgba(0, 0, 0, .55); overflow: hidden; }
+  .find::backdrop { background: rgba(0, 0, 0, .5); backdrop-filter: blur(3px); }
+  .find[open] { animation: find-in .28s var(--ease) both; }
+  @keyframes find-in { from { opacity: 0; transform: translateY(-6px) scale(.99); } }
+  .find-in { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+  .find-in input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--fg); font: 300 19px/1.3 "Geist", system-ui, sans-serif; letter-spacing: -.01em; }
+  .find-in input::placeholder { color: var(--faint); }
+  .find-in kbd { font-size: 10.5px; color: var(--faint); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; }
+  #find-list { list-style: none; margin: 0; padding: 6px; max-height: calc(70vh - 70px); overflow-y: auto; scrollbar-width: none; }
+  #find-list:empty { display: none; }
+  #find-list li { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 10px 12px; border-radius: 6px; cursor: pointer; }
+  #find-list li[aria-selected="true"] { background: color-mix(in oklab, var(--star) 7%, transparent); }
+  #find-list .k { font-size: 10.5px; color: var(--faint); letter-spacing: .02em; }
+  #find-list .t { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
+  #find-list .t[lang="ar"] { text-align: right; }
+  #find-list li[aria-selected="true"] .t { color: var(--star); }
+  #find-list .s { font-size: 11px; color: var(--dim); max-width: 210px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .find-note { margin: 0; padding: 0 18px; font-size: 11.5px; color: var(--dim); }
+  .find-note:not(:empty) { padding: 14px 18px 16px; }
+  @media (max-width: 600px) {
+    .find { margin-top: 8vh; }
+    #find-list li { grid-template-columns: minmax(0, 1fr) auto; }
+    #find-list .k { display: none; }
+    #find-list .s { max-width: 120px; }
+  }
+  @media print { .find { display: none; } }
+</style>

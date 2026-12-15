@@ -45,6 +45,9 @@ jobs:
       - name: Draw the share cards
         run: python3 scripts/cards.py apps/home/dist apps/blog/dist apps/books/dist
 
+      - name: List every file for the watchdog
+        run: python3 scripts/manifest.py apps/home/dist apps/blog/dist apps/books/dist
+
       - name: Check the new sites' links
         run: |
           python3 scripts/check-links.py apps/home/dist

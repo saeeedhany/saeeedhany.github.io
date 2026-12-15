@@ -47,6 +47,7 @@ function open(panel: string, from: HTMLElement): void {
 function close(): void {
   const panel = PANELS.find((p) => body.classList.contains(`p-${p}`));
   if (!panel) return;
+  if (location.hash === `#${panel}`) history.replaceState(null, '', location.pathname + location.search);
   rest = null;
   showArt(null);
   body.classList.remove(`p-${panel}`);
@@ -84,6 +85,7 @@ const doors = [...document.querySelectorAll<HTMLAnchorElement>('.door')];
 const panelOpen = () => PANELS.some((p) => body.classList.contains(`p-${p}`));
 
 addEventListener('keydown', (e) => {
+  if (document.querySelector('dialog[open]')) return;
   if (e.key === 'Escape') close();
   if (!/^[1-9]$/.test(e.key) || e.metaKey || e.ctrlKey || e.altKey || e.repeat || panelOpen()) return;
   if ((e.target as Element).closest?.('input, textarea, select, [contenteditable]')) return;
@@ -92,3 +94,15 @@ addEventListener('keydown', (e) => {
   e.preventDefault();
   door.click();
 });
+
+function fromHash(): void {
+  const k = location.hash.slice(1);
+  if (!PANELS.includes(k) || body.classList.contains(`p-${k}`)) return;
+  const door = doors.find((d) => d.dataset.panel === k);
+  if (!door) return;
+  close();
+  open(k, door);
+}
+
+addEventListener('hashchange', fromHash);
+fromHash();

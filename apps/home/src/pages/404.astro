@@ -1,6 +1,7 @@
 ---
 import Base from '@saeed/ui/Base.astro';
 import Crumb from '@saeed/ui/Crumb.astro';
+import Maybe from '@saeed/ui/Maybe.astro';
 ---
 <Base count={false} title="Not here, Saeed" description="This page does not exist.">
   <script is:inline>
@@ -13,6 +14,7 @@ import Crumb from '@saeed/ui/Crumb.astro';
     <section class="in" style="animation-delay:.08s">
       <h1>Not here.</h1>
       <p><a href="/">back to the front door &#8594;</a></p>
+      <Maybe />
     </section>
   </div>
 </Base>

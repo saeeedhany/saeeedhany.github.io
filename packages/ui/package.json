@@ -12,6 +12,9 @@
     "./filter": "./src/filter.ts",
     "./zoom": "./src/zoom.ts",
     "./visit": "./src/visit.ts",
-    "./ld": "./src/ld.ts"
+    "./ld": "./src/ld.ts",
+    "./find": "./src/find.ts",
+    "./Find.astro": "./src/Find.astro",
+    "./Maybe.astro": "./src/Maybe.astro"
   }
 }

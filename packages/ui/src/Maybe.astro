@@ -1,0 +1,29 @@
+<p class="maybe" id="maybe" hidden>did you mean <a id="maybe-a" href="/"></a>?</p>
+<p class="maybe-find"><button type="button" class="mono" data-find>or search the whole site</button></p>
+<script>
+  import { closest, loadIndex } from './find';
+  const box = document.getElementById('maybe')!;
+  const a = document.getElementById('maybe-a') as HTMLAnchorElement;
+  loadIndex()
+    .then((all) => {
+      const e = closest(all, location.host, location.pathname);
+      if (!e) return;
+      a.href = e.u;
+      a.textContent = e.t;
+      if (e.l === 'ar') {
+        a.lang = 'ar';
+        a.dir = 'rtl';
+      }
+      box.hidden = false;
+    })
+    .catch(() => {});
+</script>
+<style is:global>
+  .maybe { margin-top: 22px; font-size: 15px; color: var(--dim); }
+  .maybe a { color: var(--fg); border-bottom: 1px solid var(--star); transition: color .3s; }
+  .maybe a:hover { color: var(--star); }
+  .maybe[hidden] { display: none; }
+  .maybe-find { margin-top: 14px; }
+  .maybe-find button { background: none; border: 0; padding: 0; font-size: 12px; color: var(--faint); cursor: pointer; transition: color .3s; }
+  .maybe-find button:hover { color: var(--fg); }
+</style>

@@ -1,6 +1,7 @@
 ---
 import Base from '@saeed/ui/Base.astro';
 import Crumb from '@saeed/ui/Crumb.astro';
+import Maybe from '@saeed/ui/Maybe.astro';
 import '../styles/blog.css';
 ---
 <Base count={false} title="Not here, Saeed" description="This page does not exist." canonical="https://blog.saeed.cool/404/">
@@ -12,6 +13,7 @@ import '../styles/blog.css';
     <section class="head in" style="animation-delay:.08s">
       <h1>Not here.</h1>
       <p><a class="back-all" href="/">all writing &#8594;</a></p>
+      <Maybe />
     </section>
   </main>
 </Base>
