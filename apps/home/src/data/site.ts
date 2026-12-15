@@ -8,6 +8,7 @@ export const NOW = 'pock, a translator for Linux desktops, and annotatOS, an ope
 export const SUBDOMAINS: readonly { name: string; href: string; line: string }[] = [
   { name: 'mnemo', href: 'https://mnemo.saeed.cool', line: 'a 3D atlas of the human nervous system' },
   { name: 'pock', href: 'https://pock.saeed.cool', line: 'translate anything on your screen' },
+  { name: 'dye', href: 'https://dye.saeed.cool', line: 'dark mode for the light parts of the web' },
   { name: 'ase', href: 'https://ase.saeed.cool', line: 'a minimal, fast text editor' },
   { name: 'dots', href: 'https://dots.saeed.cool', line: 'my Arch Linux desktop, one command to install' },
   { name: 'seorg', href: 'https://seorg.saeed.cool', line: 'learn SEO step by step, 24 lessons' },
