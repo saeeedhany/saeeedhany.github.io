@@ -72,7 +72,7 @@ for (const d of document.querySelectorAll<HTMLAnchorElement>('.door')) {
   }
 }
 
-for (const a of document.querySelectorAll<HTMLAnchorElement>('.wk a[data-art], .desk a[data-art]')) {
+for (const a of document.querySelectorAll<HTMLAnchorElement>('.wk a[data-art]')) {
   const k = a.dataset.art!;
   a.addEventListener('mouseenter', () => showArt(k));
   a.addEventListener('mouseleave', () => showArt(rest));

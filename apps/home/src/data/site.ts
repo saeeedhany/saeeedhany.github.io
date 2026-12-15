@@ -14,10 +14,6 @@ export const SUBDOMAINS: readonly { name: string; href: string; line: string }[]
   { name: 'seorg', href: 'https://seorg.saeed.cool', line: 'learn SEO step by step, 24 lessons' },
   { name: 'seopub', href: 'https://seopub.saeed.cool', line: 'publish SEO articles to Salla and Zid' },
 ];
-export const DESK: readonly { k: string; credit: string; alt: string }[] = [
-  { k: 'front', credit: 'my desk', alt: 'my desk: a laptop, a keyboard, a microphone, and a stack of Linux and operating systems books' },
-  { k: 'side', credit: 'my desk, from my chair', alt: 'my desk seen from my chair, the laptop on and the microphone arm over the books' },
-];
 export type Made = { k: string; name: string; tag: string; line: string; href: string; art?: { src: string; look: 'photo' | 'small' | 'glow'; credit: string } };
 
 export const MADE: readonly { title: string; items: readonly Made[] }[] = [
