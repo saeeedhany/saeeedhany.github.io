@@ -587,15 +587,13 @@ class Admin(Handler):
         self.send_header("Referrer-Policy", "same-origin")
         super().end_headers()
 
-    def from_dashboard(self) -> bool:
-        if not self.cfg.dashboard_url:
-            return False
-        d = urlsplit(self.cfg.dashboard_url)
-        return self.headers.get("Origin") == f"{d.scheme}://{d.netloc}" and self.headers.get("Sec-Fetch-Site") in (
-            "same-origin",
-            "same-site",
-            None,
-        )
+    def from_dashboard(self) -> str | None:
+        origin = self.headers.get("Origin")
+        for url in (u.strip() for u in self.cfg.dashboard_url.split(",")):
+            d = urlsplit(url)
+            if url and origin == f"{d.scheme}://{d.netloc}":
+                return url
+        return None
 
     def same_origin(self) -> bool:
         site = self.headers.get("Sec-Fetch-Site")
@@ -637,7 +635,7 @@ class Admin(Handler):
             self.store.delete(qid)
         else:
             self.store.answer(qid, f.get("answer", ""), f.get("action", "save"))
-        self.send(303, None, {"Location": self.cfg.dashboard_url if dashboard else "/"})
+        self.send(303, None, {"Location": dashboard or "/"})
 
 
 class Server(ThreadingHTTPServer):
