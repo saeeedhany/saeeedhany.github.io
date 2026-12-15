@@ -1,6 +1,6 @@
 function blank(img: HTMLImageElement): void {
-  img.parentElement?.classList.add('blank');
-  img.remove();
+  img.closest('.cover')?.classList.add('blank');
+  (img.closest('picture') ?? img).remove();
 }
 
 for (const img of document.querySelectorAll<HTMLImageElement>('.cover img')) {

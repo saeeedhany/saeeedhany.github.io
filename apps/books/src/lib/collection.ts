@@ -18,7 +18,7 @@ export interface Book {
   recommended: boolean;
   recommendNote?: string;
   takeaway?: string;
-  cover: { src: string; width: number; height: number } | null;
+  cover: { src: string; webp?: string; width: number; height: number } | null;
 }
 
 const COVERS = resolve(process.cwd(), 'public/covers');
@@ -27,7 +27,9 @@ function cover(slug: string): Book['cover'] {
   const file = resolve(COVERS, `${slug}.jpg`);
   if (!existsSync(file)) return null;
   const size = jpegSize(readFileSync(file));
-  return size ? { src: `/covers/${slug}.jpg`, ...size } : null;
+  if (!size) return null;
+  const webp = existsSync(resolve(COVERS, `${slug}.webp`)) ? `/covers/${slug}.webp` : undefined;
+  return { src: `/covers/${slug}.jpg`, ...(webp ? { webp } : {}), ...size };
 }
 
 export async function getBooks(): Promise<Book[]> {

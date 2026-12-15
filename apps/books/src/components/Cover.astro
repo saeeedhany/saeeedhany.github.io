@@ -10,6 +10,6 @@ const ratio = c ? `aspect-ratio: ${c.width} / ${c.height}` : undefined;
 const tall = c ? c.width / c.height < 2 / 3 : false;
 ---
 <div class:list={['cover', { blank: !c, tall }]} style={ratio}>
-  {c && <img src={c.src} alt="" width={c.width} height={c.height} loading={eager ? 'eager' : 'lazy'} decoding="async" />}
+  {c && (c.webp ? <picture><source srcset={c.webp} type="image/webp" /><img src={c.src} alt="" width={c.width} height={c.height} loading={eager ? 'eager' : 'lazy'} decoding="async" /></picture> : <img src={c.src} alt="" width={c.width} height={c.height} loading={eager ? 'eager' : 'lazy'} decoding="async" />)}
   <span class="ct">{book.title}</span>
 </div>
