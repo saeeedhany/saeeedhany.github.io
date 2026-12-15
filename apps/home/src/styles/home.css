@@ -18,10 +18,11 @@
 .clock:not(:empty) { opacity: 1; }
 .side { position: relative; }
 .heard { position: absolute; right: 0; top: 100%; margin-top: 10px; display: flex; gap: 10px; align-items: baseline; max-width: 400px; background: none; border: 0; padding: 0; font-size: 11px; letter-spacing: .03em; color: var(--faint); cursor: pointer; }
-.heard .k { flex: none; }
+.heard .k { flex: none; transition: opacity .45s var(--ease); }
 .heard .v { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--dim); transition: opacity .45s var(--ease), transform .45s var(--ease), color .3s; }
 .heard .v[lang="ar"] { font-size: 12.5px; letter-spacing: 0; }
-.heard.swap .v { opacity: 0; transform: translateY(4px); }
+.heard.fading .v { opacity: 0; transform: translateY(4px); }
+.heard.fading .k { opacity: 0; }
 .heard:hover .v, .heard:focus-visible .v { color: var(--fg); }
 .heard:focus-visible { outline: none; }
 .heard[hidden] { display: none; }

@@ -32,11 +32,11 @@ export function startHeard(btn: HTMLButtonElement, qa: HTMLElement, openAt: (i: 
   const tick = () => {
     const n = heardList(qa).length;
     if (n < 2 || held || still.matches || document.hidden || document.body.matches('.p-about, .p-ask, .p-work')) return;
-    btn.classList.add('swap');
+    btn.classList.add('fading');
     setTimeout(() => {
       i = (i + 1) % n;
       show();
-      btn.classList.remove('swap');
+      btn.classList.remove('fading');
     }, FADE_MS);
   };
   const hold = (d: number) => () => {
