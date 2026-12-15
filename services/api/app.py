@@ -18,7 +18,7 @@ MAX_BODY = 4096
 ADMIN_MAX_BODY = 32768
 LIMIT_PER_HOUR = 3
 DEFAULT_ORIGINS = "https://saeed.cool,https://blog.saeed.cool,https://books.saeed.cool"
-DEFAULT_STATUS = ",".join(f"{n}=https://{n}.saeed.cool/" for n in ("mnemo", "pock", "ase", "dots", "seorg", "seopub"))
+DEFAULT_STATUS = ",".join(f"{n}=https://{n}.saeed.cool/" for n in ("mnemo", "pock", "dye", "ase", "dots", "seorg", "seopub"))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS questions (
