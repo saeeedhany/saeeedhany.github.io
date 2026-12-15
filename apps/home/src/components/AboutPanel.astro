@@ -1,10 +1,19 @@
 ---
-import { NOW } from '../data/site';
+import { DESK, NOW } from '../data/site';
 ---
 <section class="panel" id="about" aria-label="about" hidden>
   <h2 class="mono"><button class="back" type="button" data-close aria-label="back">&#8592;</button>about</h2>
   <p class="t">I build systems, CLI tools, and low level things. I care about operating systems, computer architecture, and C.</p>
   <p class="t">Most of what I make starts as a way to understand something better, not as a product. I don't trust that I understand a thing until I've built it.</p>
-  <p class="t">Right now: {NOW}.</p>
+  <p class="t">Right now: <span id="now-v">{NOW}</span>.</p>
   <div class="skills mono"><span>C</span><span>C++</span><span>Linux</span><span>x86</span><span>Python</span><span>Shell</span><span>Lua</span><span>TypeScript</span><span>SEO</span></div>
+  <div class="desk">
+    <div class="desk-cap mono">my desk</div>
+    <div class="desk-row">
+      {DESK.map((d) => <a href={`/art/desk/${d.k}-l.webp`} data-art={`desk-${d.k}`}><img src={`/art/desk/${d.k}-s.webp`} alt={d.alt} width="240" height="180" loading="lazy" decoding="async" /></a>)}
+    </div>
+  </div>
 </section>
+<script>
+  import '../scripts/now-boot';
+</script>

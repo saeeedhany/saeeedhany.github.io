@@ -18,6 +18,9 @@ MAX_BODY = 4096
 ADMIN_MAX_BODY = 32768
 LIMIT_PER_HOUR = 3
 DEFAULT_ORIGINS = "https://saeed.cool,https://blog.saeed.cool,https://books.saeed.cool"
+DEFAULT_LIST = "https://saeed.cool/subdomains.json"
+NOW_MAX = 200
+NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 DEFAULT_STATUS = ",".join(f"{n}=https://{n}.saeed.cool/" for n in ("mnemo", "pock", "dye", "ase", "dots", "seorg", "seopub"))
 
 SCHEMA = """
@@ -78,6 +81,8 @@ class Config:
     status_sites: list[tuple[str, str]] = field(default_factory=list)
     status_every: float = 300
     status_timeout: float = 15
+    status_list: str = ""
+    status_ntfy_url: str | None = None
 
 
 def sites_from(raw: str) -> list[tuple[str, str]]:
@@ -86,6 +91,20 @@ def sites_from(raw: str) -> list[tuple[str, str]]:
         name, _, url = part.strip().partition("=")
         if name and url.startswith(("http://", "https://")):
             out.append((name.strip(), url.strip()))
+    return out
+
+
+def sites_from_list(data) -> list[tuple[str, str]]:
+    if not isinstance(data, list):
+        return []
+    out = []
+    for d in data:
+        if not isinstance(d, dict):
+            return []
+        name, href = d.get("name"), d.get("href")
+        if not isinstance(name, str) or not NAME.match(name) or not isinstance(href, str) or not href.startswith(("http://", "https://")):
+            return []
+        out.append((name, href))
     return out
 
 
@@ -104,14 +123,18 @@ def config_from_env() -> Config:
         dashboard_url=e.get("DASHBOARD_URL", ""),
         status_sites=sites_from(e.get("STATUS_SITES", DEFAULT_STATUS)),
         status_every=float(e.get("STATUS_EVERY", "300")),
+        status_list=e.get("STATUS_LIST", DEFAULT_LIST),
+        status_ntfy_url=e.get("STATUS_NTFY_URL") or None,
     )
 
 
 class Watch:
-    def __init__(self, sites: list[tuple[str, str]], timeout: float, store: "Store | None" = None):
-        self.sites = sites
+    def __init__(self, sites: list[tuple[str, str]], timeout: float, store: "Store | None" = None, source: str = "", alert=None):
+        self.sites = list(sites)
         self.timeout = timeout
         self.store = store
+        self.source = source
+        self.alert = alert
         self.lock = threading.Lock()
         self.state: dict[str, str] = {}
         self.since: dict[str, dict] = {}
@@ -131,8 +154,31 @@ class Watch:
         except Exception:
             return False
 
+    def refresh(self) -> None:
+        if not self.source:
+            return
+        req = urllib.request.Request(self.source, headers={"User-Agent": "saeed.cool status"})
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                sites = sites_from_list(json.loads(r.read(65536).decode()))
+        except Exception:
+            return
+        if not sites:
+            return
+        names = {n for n, _ in sites}
+        with self.lock:
+            self.sites = sites
+            for n in names:
+                self.fails.setdefault(n, 0)
+            for n in [n for n in self.state if n not in names]:
+                self.state.pop(n, None)
+                self.since.pop(n, None)
+                self.fails.pop(n, None)
+
     def check(self) -> None:
+        self.refresh()
         changed = False
+        told = []
         for name, url in self.sites:
             ok = self.probe(url)
             with self.lock:
@@ -148,11 +194,19 @@ class Watch:
                     at = datetime.now(timezone.utc).isoformat(timespec="seconds")
                     self.since[name] = {"at": at, "back": old == "down"}
                     changed = True
+                    if new == "down" or old == "down":
+                        told.append((name, new, url))
         with self.lock:
             self.checked = datetime.now(timezone.utc).isoformat(timespec="seconds")
             keep = {n: {"state": self.state[n], **self.since[n]} for n in self.state}
         if changed and self.store:
             self.store.put_meta("status", json.dumps(keep))
+        if self.alert:
+            for t in told:
+                try:
+                    self.alert(*t)
+                except Exception:
+                    pass
 
     def snapshot(self) -> dict:
         with self.lock:
@@ -327,6 +381,7 @@ class Store:
             "drafts": [card(r) for r in rows if r["answer"]],
             "published": published,
             "visitors": {"today": today, "countries": countries, "total": int(total[0]) if total else 0},
+            "now": self.get_meta("now") or "",
         }
 
     def delete(self, qid: int) -> None:
@@ -350,6 +405,35 @@ def notify(cfg: Config, question: str, name: str | None) -> None:
             pass
 
     threading.Thread(target=send, daemon=True).start()
+
+
+def status_alert(cfg: Config):
+    if not cfg.status_ntfy_url:
+        return None
+
+    def alert(name: str, state: str, url: str) -> None:
+        down = state == "down"
+        title = f"{name} is down" if down else f"{name} is back"
+        body = f"{url} is not answering." if down else f"{url} is answering again."
+        headers = {"Title": title, "Tags": "warning" if down else "white_check_mark", "Click": url}
+        if down:
+            headers["Priority"] = "high"
+
+        def send():
+            try:
+                req = urllib.request.Request(cfg.status_ntfy_url, data=body.encode(), method="POST", headers=headers)
+                urllib.request.urlopen(req, timeout=5).read()
+            except Exception:
+                pass
+
+        threading.Thread(target=send, daemon=True).start()
+
+    return alert
+
+
+def clean_now(raw: str) -> str | None:
+    text = " ".join((raw or "").split()).rstrip(".").strip()
+    return None if len(text) > NOW_MAX else text
 
 
 def validate(data) -> tuple[str | None, str | None, str | None]:
@@ -456,6 +540,8 @@ class Public(Handler):
             return self.send(200, body, self.cors() | {"Cache-Control": "public, max-age=60"})
         if path == "/answers":
             return self.send(200, self.store.answers(), self.cors() | {"Cache-Control": "public, max-age=30"})
+        if path == "/now":
+            return self.send(200, {"now": self.store.get_meta("now") or ""}, self.cors() | {"Cache-Control": "public, max-age=60"})
         self.send(404, {"error": "not found"}, self.cors())
 
     def country(self) -> str | None:
@@ -618,7 +704,7 @@ class Admin(Handler):
     @guarded
     def do_POST(self):
         path = self.path.split("?", 1)[0]
-        if path not in ("/answer", "/delete"):
+        if path not in ("/answer", "/delete", "/now"):
             return self.send(404, b"not found", content_type="text/plain")
         dashboard = self.from_dashboard()
         if not dashboard and not self.same_origin():
@@ -626,7 +712,13 @@ class Admin(Handler):
         raw = self.body()
         if raw is None:
             return self.send(413, b"too big", content_type="text/plain")
-        f = {k: v[0] for k, v in parse_qs(raw.decode("utf-8", "replace")).items()}
+        f = {k: v[0] for k, v in parse_qs(raw.decode("utf-8", "replace"), keep_blank_values=True).items()}
+        if path == "/now":
+            text = clean_now(f.get("now", ""))
+            if text is None:
+                return self.send(400, b"too long", content_type="text/plain")
+            self.store.put_meta("now", text)
+            return self.send(303, None, {"Location": dashboard or "/"})
         try:
             qid = int(f.get("id", ""))
         except ValueError:
@@ -667,7 +759,7 @@ def sweeper(store: Store) -> None:
 def serve(cfg: Config) -> tuple[ThreadingHTTPServer, ThreadingHTTPServer]:
     store = Store(cfg.db)
     threading.Thread(target=sweeper, args=(store,), daemon=True).start()
-    watch = Watch(cfg.status_sites, cfg.status_timeout, store) if cfg.status_sites else None
+    watch = Watch(cfg.status_sites, cfg.status_timeout, store, cfg.status_list, status_alert(cfg)) if cfg.status_sites or cfg.status_list else None
     if watch:
         threading.Thread(target=watch.forever, args=(cfg.status_every,), daemon=True).start()
     return start(Public, cfg.public_host, cfg.public_port, cfg, store, watch), start(Admin, cfg.admin_host, cfg.admin_port, cfg, store)
