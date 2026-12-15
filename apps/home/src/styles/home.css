@@ -67,7 +67,7 @@ main { position: relative; display: flex; }
 .art img.true.on { opacity: .55; }
 .credit { position: absolute; left: 0; right: 0; bottom: 3vh; text-align: center; font-size: 10.5px; letter-spacing: .03em; color: var(--dim); opacity: 0; transition: opacity .6s var(--ease); }
 .credit.on { opacity: 1; }
-.panel { position: absolute; inset: 0 -8px -4vh; padding: 0 8px; display: flex; flex-direction: column; justify-content: safe center; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; --fu: 0px; --fd: 0px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fu), #000 calc(100% - var(--fd)), transparent); mask-image: linear-gradient(to bottom, transparent, #000 var(--fu), #000 calc(100% - var(--fd)), transparent); opacity: 0; pointer-events: none; transform: translateY(10px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.panel { --grow: clamp(0px, 36vh - 260px, 120px); position: absolute; inset: calc(-1 * var(--grow)) -8px calc(-1 * max(var(--grow), 4vh)); padding: 0 8px; display: flex; flex-direction: column; justify-content: safe center; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; --fu: 0px; --fd: 0px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fu), #000 calc(100% - var(--fd)), transparent); mask-image: linear-gradient(to bottom, transparent, #000 var(--fu), #000 calc(100% - var(--fd)), transparent); opacity: 0; pointer-events: none; transform: translateY(10px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
 .panel h2 { font-size: 12px; font-weight: 400; color: var(--dim); margin-bottom: 22px; display: flex; gap: 16px; align-items: baseline; }
 .panel h2 .back { color: var(--faint); cursor: pointer; transition: color .3s; }
 .panel h2 .back:hover { color: var(--fg); }
@@ -247,3 +247,7 @@ body:has(#name.alt) .vis-n .ar { opacity: 1; filter: none; transform: none; }
 .vis-prev span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--fg); }
 .vis-cap { margin-top: 16px; height: 16px; font-size: 11.5px; color: var(--dim); }
 .vis-cap b { color: var(--fg); font-weight: 400; }
+@media (max-height: 800px) and (min-width: 961px) {
+  .wk a { padding: 7px 0; }
+  .wk + .wk-cap { margin-top: 20px; }
+}
