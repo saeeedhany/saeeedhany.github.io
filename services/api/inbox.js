@@ -3,7 +3,7 @@ const wide = matchMedia("(min-width: 640px)");
 const EMPTY = { waiting: "Nothing waiting.", answered: "Nothing answered yet." };
 const BLOG = "https://blog.saeed.cool/";
 
-const state = { tab: "waiting", items: [], key: null, busy: false };
+const state = { tab: "waiting", items: [], key: null, current: null, busy: false };
 const root = document.documentElement;
 root.classList.toggle("alone", window.top === window.self);
 
@@ -12,10 +12,6 @@ function el(tag, cls, text) {
   if (cls) e.className = cls;
   if (text != null) e.textContent = text;
   return e;
-}
-
-function textDir(t) {
-  return /[֐-ࣿיִ-﷿ﹰ-﻿]/.test(t || "") ? "rtl" : "ltr";
 }
 
 async function get(url) {
@@ -39,7 +35,9 @@ function fillRow(btn, item) {
   btn.dataset.key = item.key;
   if (item.state === "waiting") btn.append(el("span", "dot"));
   const h = el("span", "h");
-  h.append(el("span", "name", item.name || "someone"));
+  const name = el("span", "name", item.name || "someone");
+  name.dir = "auto";
+  h.append(name);
   h.append(el("span", "kind", item.kind));
   if (item.state === "draft") h.append(el("span", "kind draft", "draft"));
   h.append(el("span", "ago", item.ago));
@@ -111,16 +109,18 @@ async function thread(item) {
   for (const r of rows) {
     const li = el("li");
     const who = el("p", "who");
-    who.append(el("b", null, r.name || "someone"), ` ${r.at}`);
+    const nm = el("b", null, r.name || "someone");
+    nm.dir = "auto";
+    who.append(nm, ` ${r.at}`);
     const body = el("p", null, r.body);
-    body.dir = textDir(r.body);
+    body.dir = "auto";
     li.append(who, body);
     if (r.reply) {
       const rep = el("div", "rep");
       const rw = el("p", "who");
       rw.append(el("b", null, "Saeed"));
       const rb = el("p", null, r.reply);
-      rb.dir = textDir(r.reply);
+      rb.dir = "auto";
       rep.append(rw, rb);
       li.append(rep);
     }
@@ -131,6 +131,7 @@ async function thread(item) {
 
 function showNone() {
   state.key = null;
+  state.current = null;
   $("open").hidden = true;
   $("none").hidden = false;
   $("inbox").classList.remove("reading");
@@ -142,6 +143,7 @@ function open(key, opts = {}) {
   const item = find(key);
   if (!item) return showNone();
   state.key = key;
+  state.current = item;
   for (const b of document.querySelectorAll("#rows .row")) b.setAttribute("aria-current", String(b.dataset.key === key));
   $("none").hidden = true;
   $("open").hidden = false;
@@ -158,6 +160,7 @@ function open(key, opts = {}) {
     src.append(`asked on saeed.cool, ${item.ago}`);
   }
   $("who").textContent = item.name || "someone";
+  $("who").dir = "auto";
   $("when").textContent = item.at ? item.at.slice(0, 10) : "";
   $("text").textContent = item.text;
   $("text").dir = item.dir;
@@ -197,7 +200,7 @@ async function leave(key) {
 }
 
 async function act(action) {
-  const item = find(state.key);
+  const item = state.current;
   if (!item || state.busy) return;
   if (action === "delete" && !confirm(`Delete this ${item.kind === "ask" ? "question" : "comment"} for good?`)) return;
   state.busy = true;
@@ -274,6 +277,7 @@ $("back").addEventListener("click", () => {
   const key = state.key;
   $("inbox").classList.remove("reading");
   state.key = null;
+  state.current = null;
   history.replaceState(null, "", location.pathname);
   for (const b of document.querySelectorAll("#rows .row")) b.setAttribute("aria-current", "false");
   document.querySelector(`#rows .row[data-key="${key}"]`)?.focus({ preventScroll: true });
@@ -284,8 +288,7 @@ $("reply").addEventListener("submit", (e) => {
 });
 for (const id of ["save", "down", "del"]) $(id).addEventListener("click", (e) => act(e.currentTarget.dataset.act));
 $("r").addEventListener("input", () => {
-  const item = find(state.key);
-  if (item) buttons(item);
+  if (state.current) buttons(state.current);
 });
 $("r").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
