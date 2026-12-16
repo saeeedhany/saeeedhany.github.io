@@ -1,4 +1,4 @@
-import { KEY, localDay, merge, news, readSeen, welcomeParts, type Part, type Seen } from './welcome';
+import { KEY, doorMarks, localDay, merge, news, readSeen, type Seen } from './welcome';
 
 function storage(): Storage | null {
   try {
@@ -17,23 +17,6 @@ function readPosts(raw: string | undefined): string[] {
   }
 }
 
-function piece(p: Part): Node {
-  if (!p.href && !p.ask) return document.createTextNode(p.text);
-  const a = document.createElement('a');
-  a.href = p.ask ? '#ask' : p.href!;
-  if (p.pre) a.append(p.pre);
-  if (p.lang) {
-    const s = document.createElement('span');
-    s.lang = p.lang;
-    s.dir = 'rtl';
-    s.textContent = p.text;
-    a.append(s);
-  } else {
-    a.append(p.text);
-  }
-  return a;
-}
-
 function run(el: HTMLElement): void {
   const posts = readPosts(el.dataset.posts);
   const qa = document.getElementById('qa');
@@ -47,11 +30,20 @@ function run(el: HTMLElement): void {
     raw = null;
   }
   const prev = readSeen(raw);
-  const parts = prev ? welcomeParts(news(prev, now), prev.at, now.at) : null;
-  if (parts) {
-    el.replaceChildren(...parts.map(piece));
-    el.hidden = false;
-    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+  const marks = prev ? doorMarks(news(prev, now)) : null;
+  if (marks) {
+    for (const [k, text] of Object.entries(marks)) {
+      const w = document.querySelector(`.door[data-k="${k}"] .w`);
+      if (!w) continue;
+      const nb = document.createElement('span');
+      nb.className = 'nb mono';
+      nb.textContent = text;
+      w.append(nb);
+    }
+    const wb = document.createElement('span');
+    wb.className = 'wb';
+    wb.textContent = ' · welcome back';
+    el.append(wb);
   }
   try {
     store?.setItem(KEY, JSON.stringify(merge(prev, now)));
@@ -60,5 +52,5 @@ function run(el: HTMLElement): void {
   }
 }
 
-const el = document.getElementById('welcome');
+const el = document.getElementById('clock');
 if (el) run(el);

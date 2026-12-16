@@ -19,7 +19,7 @@ export function startClock(el: HTMLElement, zone: string): void {
   date.className = 'hijri';
   date.lang = 'ar';
   date.dir = 'rtl';
-  el.replaceChildren(time, document.createTextNode(' · '), date);
+  el.prepend(time, document.createTextNode(' · '), date);
   const tick = () => {
     const now = new Date();
     time.data = clockLine(now, zone);

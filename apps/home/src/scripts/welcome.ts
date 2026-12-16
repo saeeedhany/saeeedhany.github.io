@@ -1,13 +1,8 @@
-import { isArabic } from './answers.ts';
-import { shortDay } from './previews.ts';
-
 export type Seen = { at: string; posts: string[]; answers: number[] | null; book: string | null };
 export type News = { posts: string[]; answers: number; book: string | null };
-export type Part = { text: string; pre?: string; href?: string; ask?: true; lang?: 'ar' };
+export type Marks = { blog?: string; books?: string; ask?: string };
 
 export const KEY = 'seen';
-const BLOG = 'https://blog.saeed.cool/';
-const BOOKS = 'https://books.saeed.cool/';
 const KEEP_POSTS = 100;
 const KEEP_ANSWERS = 300;
 
@@ -48,26 +43,14 @@ export function merge(prev: Seen | null, now: Seen): Seen {
   return { at: now.at, posts: union(now.posts, prev.posts, KEEP_POSTS), answers, book: now.book };
 }
 
-const count = (n: number, one: string, many: string) => (n === 1 ? one : `${n} ${many}`);
+const mark = (n: number) => (n === 1 ? 'new' : `${n} new`);
 
-function sinceDay(since: string, today: string): string {
-  if (since === today) return 'earlier today';
-  return since.slice(0, 4) === today.slice(0, 4) ? shortDay(since) : `${shortDay(since)}, ${since.slice(0, 4)}`;
-}
-
-export function welcomeParts(n: News, since: string, today: string): Part[] | null {
-  const news: Part[] = [];
-  if (n.posts.length === 1) news.push({ text: 'a new post', href: `${BLOG}${n.posts[0]}/` });
-  else if (n.posts.length > 1) news.push({ text: `${n.posts.length} new posts`, href: BLOG });
-  if (n.answers > 0) news.push({ text: count(n.answers, 'a new answer', 'new answers'), ask: true });
-  if (n.book) news.push(isArabic(n.book) ? { pre: 'now reading ', text: n.book, href: BOOKS, lang: 'ar' } : { pre: 'now reading ', text: n.book, href: BOOKS });
-  if (!news.length) return null;
-  const out: Part[] = [{ text: `welcome back. since ${sinceDay(since, today)}: ` }];
-  news.forEach((p, i) => {
-    if (i > 0) out.push({ text: i < news.length - 1 ? ', ' : news.length > 2 ? ', and ' : ' and ' });
-    out.push(p);
-  });
-  return out;
+export function doorMarks(n: News): Marks | null {
+  const out: Marks = {};
+  if (n.posts.length) out.blog = mark(n.posts.length);
+  if (n.answers > 0) out.ask = mark(n.answers);
+  if (n.book) out.books = 'new';
+  return Object.keys(out).length ? out : null;
 }
 
 export function localDay(d: Date): string {

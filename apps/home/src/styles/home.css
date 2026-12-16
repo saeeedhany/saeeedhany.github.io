@@ -15,15 +15,9 @@
 .top .links { padding-top: 10px; }
 .ident { position: relative; }
 .under { position: absolute; left: 0; top: 100%; margin-top: 10px; display: flex; align-items: baseline; gap: 6px 22px; width: max-content; max-width: calc(min(100vw, 1440px) - 2 * clamp(28px, 6vw, 96px)); }
-.clock { font-size: 11px; letter-spacing: .03em; color: var(--faint); white-space: nowrap; opacity: 0; transition: opacity .8s var(--ease); }
+.clock { font-size: 12px; letter-spacing: .03em; color: color-mix(in oklab, var(--fg) 50%, var(--dim)); white-space: nowrap; opacity: 0; transition: opacity .8s var(--ease); }
 .clock:not(:empty) { opacity: 1; }
-.clock .hijri { font-family: "Reem Kufi", sans-serif; font-weight: 500; font-size: 12.5px; line-height: 1; letter-spacing: 0; word-spacing: .3em; }
-.welcome { min-width: 0; white-space: nowrap; overflow: clip; overflow-clip-margin: 6px; text-overflow: ellipsis; font-size: 11px; letter-spacing: .03em; color: var(--faint); opacity: 0; transition: opacity .8s var(--ease); }
-.welcome.on { opacity: 1; }
-.welcome a { color: var(--dim); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in oklab, var(--dim) 45%, transparent); transition: color .3s, text-decoration-color .3s; }
-.welcome a:hover, .welcome a:focus-visible { color: var(--fg); text-decoration-color: currentColor; }
-.welcome[hidden] { display: none; }
-.welcome [lang="ar"] { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 12px; line-height: 1; letter-spacing: 0; }
+.clock .hijri { font-family: "Reem Kufi", sans-serif; font-weight: 500; font-size: 13.5px; line-height: 1; letter-spacing: 0; word-spacing: .3em; }
 .side { position: relative; }
 .heard { position: absolute; right: 0; top: 100%; margin-top: 10px; display: flex; gap: 10px; align-items: baseline; max-width: 400px; background: none; border: 0; padding: 0; font-size: 11px; letter-spacing: .03em; color: var(--faint); cursor: pointer; }
 .heard .k { flex: none; transition: opacity .45s var(--ease); }
@@ -59,6 +53,7 @@ main { position: relative; display: flex; }
 .door { position: relative; display: grid; grid-template-columns: 30px minmax(150px, 190px) minmax(0, 1fr); align-items: baseline; width: 100%; padding: 8px 0; font-size: clamp(32px, 4vw, 50px); cursor: pointer; }
 .doors li + li .door { border-top: 1px solid var(--line); }
 .door .n { font-size: 11px; color: var(--faint); transition: color .4s; }
+.door .w .nb { font-size: 10.5px; letter-spacing: .02em; color: var(--star); font-weight: 400; margin-inline-start: 10px; vertical-align: .9em; }
 .door .w { font-size: 1em; font-weight: 300; letter-spacing: -.035em; line-height: 1; transition: transform .5s var(--ease), opacity .4s, color .4s; display: inline-block; white-space: nowrap; }
 .door .d { display: flex; align-items: baseline; gap: 14px; min-width: 0; font-size: 14.5px; line-height: 1.4; color: var(--dim); transition: opacity .45s var(--ease), color .4s; }
 .door .d .k { flex: none; width: 66px; font-size: 10.5px; letter-spacing: .02em; color: var(--faint); transition: color .4s; }
@@ -217,7 +212,8 @@ footer > .in { min-width: 0; }
   .top { flex-direction: column; gap: 20px; }
   .top .links { padding-top: 0; }
   .under { position: static; margin-top: 8px; flex-direction: column; align-items: flex-start; width: auto; max-width: 100%; }
-  .welcome { line-height: 1.5; white-space: normal; }
+  .clock { white-space: normal; line-height: 1.7; max-width: 100%; }
+  .clock .wb { white-space: nowrap; }
   .heard { position: static; margin-top: 14px; max-width: 100%; min-width: 0; }
   .top .side { min-width: 0; max-width: 100%; }
   .page { grid-template-columns: minmax(0, 1fr); padding: 8vh 7vw 6vh; row-gap: 4vh; }
