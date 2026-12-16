@@ -95,6 +95,15 @@ addEventListener('keydown', (e) => {
   door.click();
 });
 
+document.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]:not(.door)');
+  const k = a?.getAttribute('href')!.slice(1);
+  if (!a || !k || !PANELS.includes(k) || body.classList.contains(`p-${k}`)) return;
+  e.preventDefault();
+  close();
+  open(k, a);
+});
+
 function fromHash(): void {
   const k = location.hash.slice(1);
   if (!PANELS.includes(k) || body.classList.contains(`p-${k}`)) return;
