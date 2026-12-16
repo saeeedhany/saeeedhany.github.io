@@ -1,7 +1,5 @@
 import { KEY, localDay, merge, news, readSeen, welcomeParts, type Part, type Post, type Seen } from './welcome';
 
-const WAIT_MS = 4000;
-
 function storage(): Storage | null {
   try {
     return window.localStorage;
@@ -62,16 +60,4 @@ function run(el: HTMLElement): void {
 }
 
 const el = document.getElementById('welcome');
-if (el) {
-  let done = false;
-  const go = () => {
-    if (done) return;
-    done = true;
-    run(el);
-  };
-  if (document.getElementById('qa')?.dataset.ready) go();
-  else {
-    document.addEventListener('qa:ready', go, { once: true });
-    setTimeout(go, WAIT_MS);
-  }
-}
+if (el) run(el);

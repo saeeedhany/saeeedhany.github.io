@@ -36,7 +36,6 @@ function line(tag: string, cls: string, text: string, mark: boolean): HTMLElemen
 
 export function renderAnswer(a: Answer): HTMLLIElement {
   const li = document.createElement('li');
-  li.dataset.id = String(a.id);
   li.append(line('p', 'q', a.question, true), line('p', 'a', a.answer, true), line('p', 'm mono', metaLine(a), false));
   return li;
 }

@@ -96,11 +96,7 @@ export function initAsk(api: string): void {
       sent.classList.remove('on', 'closed');
       ready();
     })
-    .catch(() => {})
-    .finally(() => {
-      qa.dataset.ready = '1';
-      document.dispatchEvent(new Event('qa:ready'));
-    });
+    .catch(() => {});
 }
 
 initAsk(API_URL);
