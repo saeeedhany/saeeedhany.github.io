@@ -543,6 +543,62 @@ class Store:
         with self.db() as c:
             c.execute("DELETE FROM comments WHERE id = ?", (cid,))
 
+    def _entry(self, kind: str, r: sqlite3.Row, now: datetime, title=None) -> dict:
+        if kind == "ask":
+            text, at, reply, post = r["question"], r["asked"], r["answer"], None
+        else:
+            text, at, reply, post = r["body"], r["at"], r["reply"], r["post"]
+        state = "published" if r["published"] else ("draft" if reply else "waiting")
+        return {
+            "key": ("q" if kind == "ask" else "c") + str(r["id"]),
+            "kind": kind,
+            "id": r["id"],
+            "name": r["name"],
+            "text": text,
+            "dir": "rtl" if text_dir(text) else "ltr",
+            "at": at,
+            "ago": ago(at, now),
+            "reply": reply,
+            "state": state,
+            "post": post,
+            "title": (title(post) if title else post) if post else None,
+        }
+
+    def inbox(self, tab: str, now: datetime | None = None, title=None) -> dict:
+        now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+        published = 1 if tab == "answered" else 0
+        with self.db() as c:
+            asks = c.execute("SELECT * FROM questions WHERE published = ?", (published,)).fetchall()
+            remarks = c.execute("SELECT * FROM comments WHERE published = ?", (published,)).fetchall()
+            waiting = c.execute("SELECT (SELECT COUNT(*) FROM questions WHERE published = 0) + (SELECT COUNT(*) FROM comments WHERE published = 0)").fetchone()[0]
+            answered = c.execute("SELECT (SELECT COUNT(*) FROM questions WHERE published = 1) + (SELECT COUNT(*) FROM comments WHERE published = 1)").fetchone()[0]
+        items = [self._entry("ask", r, now, title) for r in asks] + [self._entry("comment", r, now, title) for r in remarks]
+        items.sort(key=lambda i: (i["at"] or "", i["kind"] == "comment", i["id"]), reverse=True)
+        return {"items": items, "counts": {"waiting": waiting, "answered": answered}, "next": None}
+
+    def item(self, key: str, title=None) -> dict | None:
+        m = re.fullmatch(r"([qc])(\d+)", key or "")
+        if not m:
+            return None
+        table, kind = ("questions", "ask") if m[1] == "q" else ("comments", "comment")
+        with self.db() as c:
+            r = c.execute(f"SELECT * FROM {table} WHERE id = ?", (int(m[2]),)).fetchone()
+        return self._entry(kind, r, datetime.now(timezone.utc), title) if r else None
+
+    def thread(self, key: str) -> list[dict]:
+        m = re.fullmatch(r"c(\d+)", key)
+        if not m:
+            return []
+        with self.db() as c:
+            row = c.execute("SELECT id, post FROM comments WHERE id = ?", (int(m[1]),)).fetchone()
+            if not row:
+                return []
+            rows = c.execute(
+                "SELECT id, name, body, at, reply FROM comments WHERE post = ? AND published = 1 AND id <> ? ORDER BY at, id",
+                (row["post"], row["id"]),
+            ).fetchall()
+        return [dict(r) | {"at": r["at"][:10]} for r in rows]
+
 
 def header_text(text: str) -> str:
     if text.isascii():
@@ -931,6 +987,19 @@ class Admin(Handler):
         path = self.path.split("?", 1)[0]
         if path == "/dashboard.json":
             return self.send(200, self.store.summary(title=self.posts.title), {"Cache-Control": "no-store"})
+        if path in ("/inbox.json", "/inbox/thread.json"):
+            q = parse_qs(urlsplit(self.path).query)
+            if path == "/inbox.json":
+                tab = q.get("tab", [""])[0]
+                if tab not in ("waiting", "answered"):
+                    return self.send(400, {"error": "tab"}, {"Cache-Control": "no-store"})
+                return self.send(200, self.store.inbox(tab, title=self.posts.title), {"Cache-Control": "no-store"})
+            key = q.get("key", [""])[0]
+            if not re.fullmatch(r"[qc]\d+", key):
+                return self.send(400, {"error": "key"}, {"Cache-Control": "no-store"})
+            if not self.store.item(key):
+                return self.send(404, {"error": "gone"}, {"Cache-Control": "no-store"})
+            return self.send(200, self.store.thread(key), {"Cache-Control": "no-store"})
         if path != "/":
             return self.send(404, b"not found", content_type="text/plain")
         self.send(200, page(self.store.all(), self.store.all_comments()).encode(), {"Cache-Control": "no-store"}, "text/html; charset=utf-8")
