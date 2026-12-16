@@ -9,7 +9,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export const FALLBACK: Record<DoorKey, string> = {
   blog: 'systems, C, learning in public',
   books: 'what I read and what stayed',
-  about: 'background, skills, current work',
+  about: "So you're interested?",
   ask: 'anything, I answer here',
   work: 'my projects, and sites I made for friends',
 };
@@ -35,7 +35,7 @@ export function doorLines(x: {
   return {
     blog,
     books: x.book ? { k: 'reading', v: x.book.title } : { k: '', v: FALLBACK.books },
-    about: x.now ? { k: 'now', v: x.now } : { k: '', v: FALLBACK.about },
+    about: { k: '', v: FALLBACK.about },
     ask: askLine(x.answer?.question),
     work: { k: '', v: FALLBACK.work },
   };

@@ -1,7 +1,6 @@
 import { afterLoad } from '@saeed/ui/visit';
 import { API_URL } from '../data/api';
 import { nowLine, readNow } from './now';
-import { paintLine } from './previews';
 
 async function load(): Promise<void> {
   const c = new AbortController();
@@ -12,8 +11,6 @@ async function load(): Promise<void> {
     const text = readNow(await r.json());
     if (!text) return;
     const line = nowLine(text);
-    const door = document.getElementById('d-about');
-    if (door) paintLine(door, line);
     const v = document.getElementById('now-v');
     if (v) {
       v.textContent = text;
