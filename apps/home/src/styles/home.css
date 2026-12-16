@@ -147,12 +147,13 @@ aside { position: relative; display: flex; flex-direction: column; justify-conte
 .tree-wrap { position: relative; transition: opacity .45s var(--ease); }
 body.showing .tree-wrap { opacity: 0; }
 .cap { font-size: 11px; color: var(--faint); letter-spacing: .08em; margin-bottom: 16px; }
-.tree { position: relative; display: grid; grid-template-columns: auto 70px auto; align-items: center; justify-content: start; }
-.subs { list-style: none; text-align: right; }
-.subs a { display: block; height: 27px; line-height: 27px; padding-left: 24px; font-size: 14px; color: var(--dim); transition: color .35s; }
-.subs a span { display: inline-block; line-height: 1; transition: transform .45s var(--ease); }
-.subs a:hover, .subs a.on { color: var(--fg); }
-.subs a:hover span { transform: translateX(-4px); }
+.tree { position: relative; }
+.subs { list-style: none; }
+.subs a { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: baseline; align-content: center; height: 31px; padding-left: 28px; color: var(--dim); }
+.subs .nm { font-size: 14px; line-height: 1.3; white-space: nowrap; transition: color .35s; }
+.subs .ds { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 1.3; color: var(--faint); transition: color .35s; }
+.subs a:hover .nm, .subs a.on .nm, .subs a:focus-visible .nm { color: var(--fg); }
+.subs a:hover .ds, .subs a.on .ds, .subs a:focus-visible .ds { color: var(--dim); }
 .subs .st { display: inline-block; width: 4px; height: 4px; margin-right: 9px; vertical-align: .2em; border-radius: 50%; opacity: 0; transition: opacity .8s var(--ease); }
 .subs a[data-st="up"] .st { background: var(--star); animation: breathe 4s ease-in-out infinite; }
 .subs a[data-st="down"] .st { box-shadow: inset 0 0 0 1px var(--faint); opacity: 1; }
@@ -163,8 +164,8 @@ body.showing .tree-wrap { opacity: 0; }
 .tree path.on { stroke: var(--star); }
 .tree.hovering path:not(.on) { opacity: .3; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
-.root { font-size: 14px; color: var(--fg); white-space: nowrap; display: flex; align-items: baseline; }
-.node { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--star); margin-right: 2px; transition: box-shadow .4s, background .4s; }
+.root { display: flex; align-items: center; gap: 10px; height: 30px; font-size: 14px; color: var(--fg); white-space: nowrap; }
+.node { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--star); transition: box-shadow .4s, background .4s; }
 .tree.hovering .node { box-shadow: 0 0 0 4px color-mix(in oklab, var(--star) 18%, transparent); }
 .sub-d { position: absolute; left: 0; top: 100%; width: 300px; margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: var(--dim); text-align: left; opacity: 0; transition: opacity .3s; pointer-events: none; }
 .aside-cap { display: flex; justify-content: space-between; align-items: baseline; }

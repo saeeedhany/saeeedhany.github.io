@@ -39,6 +39,6 @@ export function paintStatus(links: HTMLAnchorElement[], status: Status, since: R
     if (!s) continue;
     a.dataset.st = s;
     const line = sinceLine(s, since[n], now);
-    if (line) a.dataset.d = `${a.dataset.d ?? ''}, ${line}`;
+    if (line) a.dataset.s = line;
   }
 }

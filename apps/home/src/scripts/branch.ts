@@ -3,8 +3,8 @@ export interface Point {
   y: number;
 }
 
-export function branchPath(from: Point, to: Point): string {
-  const k = (to.x - from.x) * 0.55;
+export function trunkPath(root: Point, row: Point, r = 8): string {
+  const c = Math.max(0, Math.min(r, row.y - root.y));
   const f = (n: number) => n.toFixed(1);
-  return `M${f(from.x)} ${f(from.y)} C ${f(from.x + k)} ${f(from.y)}, ${f(to.x - k)} ${f(to.y)}, ${f(to.x)} ${f(to.y)}`;
+  return `M${f(root.x)} ${f(root.y)} V${f(row.y - c)} Q${f(root.x)} ${f(row.y)} ${f(root.x + c)} ${f(row.y)} H${f(row.x)}`;
 }

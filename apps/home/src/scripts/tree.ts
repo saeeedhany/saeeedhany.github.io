@@ -1,4 +1,4 @@
-import { branchPath } from './branch';
+import { trunkPath } from './branch';
 
 const tree = document.getElementById('tree')!;
 const svg = document.getElementById('branches')!;
@@ -14,8 +14,8 @@ const paths = subs.map((a) => {
     tree.classList.toggle('hovering', v);
     p.classList.toggle('on', v);
     a.classList.toggle('on', v);
-    if (v) desc.textContent = a.dataset.d ?? '';
-    desc.style.opacity = v ? '1' : '0';
+    if (v) desc.textContent = a.dataset.s ?? '';
+    desc.style.opacity = v && a.dataset.s ? '1' : '0';
   };
   a.addEventListener('mouseenter', () => on(true));
   a.addEventListener('mouseleave', () => on(false));
@@ -27,10 +27,10 @@ const paths = subs.map((a) => {
 export function drawTree(): void {
   const t = tree.getBoundingClientRect();
   const n = node.getBoundingClientRect();
-  const to = { x: n.left + n.width / 2 - t.left, y: n.top + n.height / 2 - t.top };
+  const root = { x: n.left + n.width / 2 - t.left, y: n.bottom + 4 - t.top };
   subs.forEach((a, i) => {
-    const s = a.querySelector('span')!.getBoundingClientRect();
-    paths[i].setAttribute('d', branchPath({ x: s.right - t.left + 8, y: s.top + s.height * 0.56 - t.top }, to));
+    const s = a.querySelector('.st')!.getBoundingClientRect();
+    paths[i].setAttribute('d', trunkPath(root, { x: s.left - 8 - t.left, y: s.top + s.height / 2 - t.top }));
     if (!drawn) {
       paths[i].style.setProperty('--len', String(paths[i].getTotalLength()));
       paths[i].style.animationDelay = `${0.6 + i * 0.06}s`;

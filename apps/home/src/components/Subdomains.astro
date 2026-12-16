@@ -4,12 +4,11 @@ import { SUBDOMAINS } from '../data/site';
 <div class="tree-wrap">
   <div class="aside-cap"><div class="cap mono">also on this domain</div></div>
   <div class="tree" id="tree">
-    <ul class="subs mono">
-      {SUBDOMAINS.map((s) => <li><a href={s.href} data-d={s.line} data-n={s.name}><span><i class="st" aria-hidden="true"></i>{s.name}</span></a></li>)}
-    </ul>
-    <span></span>
-    <svg id="branches" aria-hidden="true"></svg>
     <div class="root mono"><span class="node" id="node"></span>saeed.cool</div>
+    <ul class="subs">
+      {SUBDOMAINS.map((s) => <li><a href={s.href} data-d={s.line} data-n={s.name}><span class="nm mono"><i class="st" aria-hidden="true"></i>{s.name}</span><span class="ds">{s.line}</span></a></li>)}
+    </ul>
+    <svg id="branches" aria-hidden="true"></svg>
   </div>
   <p class="sub-d" id="sub-d" aria-live="polite"></p>
 </div>
