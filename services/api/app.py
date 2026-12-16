@@ -1,4 +1,5 @@
 import base64
+import functools
 import hashlib
 import html
 import ipaddress
@@ -13,6 +14,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 MAX_BODY = 4096
@@ -108,6 +110,8 @@ class Config:
     status_ntfy_url: str | None = None
     posts_list: str = ""
     posts_every: float = 600
+    fonts_dir: str = "/fonts"
+    inbox_url: str = ""
 
 
 def sites_from(raw: str) -> list[tuple[str, str]]:
@@ -152,6 +156,8 @@ def config_from_env() -> Config:
         status_ntfy_url=e.get("STATUS_NTFY_URL") or None,
         posts_list=e.get("POSTS_LIST", DEFAULT_POSTS),
         posts_every=float(e.get("POSTS_EVERY", "600")),
+        fonts_dir=e.get("FONTS_DIR", "/fonts"),
+        inbox_url=e.get("INBOX_URL", ""),
     )
 
 
@@ -954,12 +960,42 @@ def page(rows: list[sqlite3.Row], remarks: list[sqlite3.Row] | None = None) -> s
 <body><main><h1>questions</h1>{''.join(parts)}</main></body></html>"""
 
 
+INBOX_FILES = {
+    "/": ("inbox.html", "text/html; charset=utf-8"),
+    "/inbox.css": ("inbox.css", "text/css; charset=utf-8"),
+    "/inbox.js": ("inbox.js", "text/javascript; charset=utf-8"),
+}
+FONTS = {
+    "0xProtoNerdFont-Regular.ttf": "font/ttf",
+    "0xProtoNerdFont-Bold.ttf": "font/ttf",
+    "plex-arabic.woff2": "font/woff2",
+}
+
+
+@functools.cache
+def inbox_file(name: str) -> bytes:
+    return (Path(__file__).resolve().parent / name).read_bytes()
+
+
 class Admin(Handler):
     max_body = ADMIN_MAX_BODY
+    framed = False
+
+    def ancestors(self) -> str:
+        out = []
+        for url in (u.strip() for u in self.cfg.dashboard_url.split(",")):
+            d = urlsplit(url)
+            if url and d.scheme in ("http", "https") and d.netloc:
+                out.append(f"{d.scheme}://{d.netloc}")
+        return " ".join(out)
 
     def end_headers(self):
-        self.send_header("X-Frame-Options", "DENY")
-        self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
+        ancestors = self.ancestors() if self.framed else ""
+        if ancestors:
+            self.send_header("Content-Security-Policy", f"frame-ancestors {ancestors}")
+        else:
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
         self.send_header("Referrer-Policy", "same-origin")
         super().end_headers()
 
@@ -1012,6 +1048,17 @@ class Admin(Handler):
     @guarded
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+        self.framed = path == "/"
+        if path in INBOX_FILES:
+            name, kind = INBOX_FILES[path]
+            return self.send(200, inbox_file(name), {"Cache-Control": "no-cache"}, kind)
+        if path.startswith("/fonts/") and path[7:] in FONTS:
+            font = Path(self.cfg.fonts_dir) / path[7:]
+            if font.is_file():
+                return self.send(200, font.read_bytes(), {"Cache-Control": "max-age=604800"}, FONTS[path[7:]])
+            return self.send(404, b"not found", content_type="text/plain")
+        if path == "/old":
+            return self.send(200, page(self.store.all(), self.store.all_comments()).encode(), {"Cache-Control": "no-store"}, "text/html; charset=utf-8")
         if path == "/dashboard.json":
             return self.send(200, self.store.summary(title=self.posts.title), {"Cache-Control": "no-store"})
         if path in ("/inbox.json", "/inbox/thread.json"):
@@ -1027,13 +1074,12 @@ class Admin(Handler):
             if not self.store.item(key):
                 return self.send(404, {"error": "gone"}, {"Cache-Control": "no-store"})
             return self.send(200, self.store.thread(key), {"Cache-Control": "no-store"})
-        if path != "/":
-            return self.send(404, b"not found", content_type="text/plain")
-        self.send(200, page(self.store.all(), self.store.all_comments()).encode(), {"Cache-Control": "no-store"}, "text/html; charset=utf-8")
+        return self.send(404, b"not found", content_type="text/plain")
 
     @guarded
     def do_POST(self):
         path = self.path.split("?", 1)[0]
+        self.framed = False
         if path not in ("/answer", "/delete", "/now", "/comment", "/comment-delete", "/inbox/reply", "/inbox/delete"):
             return self.send(404, b"not found", content_type="text/plain")
         dashboard = self.from_dashboard()

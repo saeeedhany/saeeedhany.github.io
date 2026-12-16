@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>inbox</title>
+<link rel="preload" href="/fonts/0xProtoNerdFont-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/inbox.css">
+<script src="/inbox.js" defer></script>
+</head>
+<body>
+<main class="inbox" id="inbox">
+  <header class="bar">
+    <div class="tabs" role="tablist" aria-label="inbox">
+      <button type="button" role="tab" id="tab-waiting" data-tab="waiting" aria-selected="true" aria-controls="rows">waiting <span class="n" id="n-waiting"></span></button>
+      <button type="button" role="tab" id="tab-answered" data-tab="answered" aria-selected="false" aria-controls="rows">answered <span class="n" id="n-answered"></span></button>
+    </div>
+    <a class="out" id="out" href="/" target="_blank" rel="noopener" title="open in a full page" aria-label="open in a full page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2h5v5M14 2 7.5 8.5M12 9.5V14H2V4h4.5"/></svg></a>
+  </header>
+  <section class="list" aria-label="items">
+    <ol class="rows" id="rows" role="tabpanel"></ol>
+    <p class="empty" id="empty" hidden></p>
+  </section>
+  <section class="pane" id="pane" aria-label="selected item">
+    <p class="none" id="none">Pick one from the list.</p>
+    <div class="open" id="open" hidden>
+      <div class="top">
+        <button type="button" class="back" id="back" aria-label="back to the list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+        <p class="src" id="src"></p>
+      </div>
+      <div class="scroll" id="scroll">
+        <ol class="conv" id="conv"></ol>
+        <p class="divider" id="divider" hidden><span>new</span></p>
+        <article class="msg">
+          <p class="who"><b id="who"></b> <span id="when"></span></p>
+          <p class="text" id="text" dir="auto"></p>
+        </article>
+      </div>
+      <form class="reply" id="reply">
+        <textarea id="r" dir="auto" rows="2" maxlength="4000" placeholder="Write a reply" aria-label="reply"></textarea>
+        <div class="acts">
+          <button type="submit" class="go" id="go" data-act="publish">publish</button>
+          <button type="button" id="save" data-act="save">save draft</button>
+          <button type="button" id="down" data-act="unpublish">unpublish</button>
+          <button type="button" class="del" id="del" data-act="delete">delete</button>
+        </div>
+        <p class="said" id="said" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+</body>
+</html>
