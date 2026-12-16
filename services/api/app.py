@@ -431,49 +431,17 @@ class Store:
     def summary(self, now: datetime | None = None, title=None) -> dict:
         now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
         with self.db() as c:
-            rows = c.execute(
-                "SELECT id, question, name, asked, answer FROM questions WHERE published = 0 ORDER BY id DESC"
-            ).fetchall()
             published = c.execute("SELECT COUNT(*) FROM questions WHERE published = 1").fetchone()[0]
             today, countries = c.execute(
                 "SELECT COUNT(*), COUNT(DISTINCT country) FROM visits WHERE day = ?", (now.date().isoformat(),)
             ).fetchone()
             total = c.execute("SELECT v FROM meta WHERE k = 'total'").fetchone()
-            waiting = c.execute(
-                "SELECT id, post, body, name, at FROM comments WHERE published = 0 ORDER BY id DESC"
-            ).fetchall()
-            shown = c.execute("SELECT COUNT(*) FROM comments WHERE published = 1").fetchone()[0]
             likes_today = c.execute("SELECT COUNT(*) FROM likes WHERE at >= ?", (now.date().isoformat(),)).fetchone()[0]
             likes_total = c.execute("SELECT COUNT(*) FROM likes").fetchone()[0]
-
-        def remark(r: sqlite3.Row) -> dict:
-            return {
-                "id": r["id"],
-                "post": r["post"],
-                "title": title(r["post"]) if title else r["post"],
-                "body": r["body"],
-                "name": r["name"],
-                "ago": ago(r["at"], now),
-                "dir": "rtl" if text_dir(r["body"]) else "ltr",
-            }
-
-        def card(r: sqlite3.Row) -> dict:
-            return {
-                "id": r["id"],
-                "question": r["question"],
-                "name": r["name"],
-                "answer": r["answer"],
-                "ago": ago(r["asked"], now),
-                "dir": "rtl" if text_dir(r["answer"] or r["question"]) else "ltr",
-            }
-
         return {
-            "waiting": [card(r) for r in rows if not r["answer"]],
-            "drafts": [card(r) for r in rows if r["answer"]],
             "published": published,
             "visitors": {"today": today, "countries": countries, "total": int(total[0]) if total else 0},
             "now": self.get_meta("now") or "",
-            "comments": {"waiting": [remark(r) for r in waiting], "published": shown},
             "inbox": self.inbox_summary(now, title),
             "likes": {"today": likes_today, "total": likes_total},
         }
@@ -882,11 +850,11 @@ def ago(stamp: str | None, now: datetime) -> str:
     return "yesterday" if d == 1 else f"{d} days ago"
 
 
-def text_dir(s: str) -> str:
+def text_dir(s: str | None) -> bool:
     for ch in s or "":
         if ch.isalpha():
-            return ' dir="rtl"' if "\u0600" <= ch <= "\u06ff" or "\u0750" <= ch <= "\u077f" or "\ufb50" <= ch <= "\ufeff" else ""
-    return ""
+            return "\u0600" <= ch <= "\u06ff" or "\u0750" <= ch <= "\u077f" or "\ufb50" <= ch <= "\ufeff"
+    return False
 
 
 INBOX_FILES = {

@@ -3,7 +3,8 @@ const wide = matchMedia("(min-width: 640px)");
 const EMPTY = { waiting: "Nothing waiting.", answered: "Nothing answered yet." };
 const BLOG = "https://blog.saeed.cool/";
 
-const state = { tab: "waiting", items: [], key: null, current: null, busy: false };
+const state = { tab: "waiting", items: [], key: null, current: null, busy: false, asked: 0, shown: 0, opened: 0 };
+const drafts = new Map();
 const root = document.documentElement;
 root.classList.toggle("alone", window.top === window.self);
 
@@ -94,7 +95,7 @@ function buttons(item) {
   $("go").disabled = item.kind === "ask" && !$("r").value.trim();
 }
 
-async function thread(item) {
+async function thread(item, opened) {
   const conv = $("conv");
   conv.replaceChildren();
   $("divider").hidden = true;
@@ -105,7 +106,7 @@ async function thread(item) {
   } catch {
     return;
   }
-  if (state.key !== item.key) return;
+  if (opened !== state.opened) return;
   for (const r of rows) {
     const li = el("li");
     const who = el("p", "who");
@@ -127,11 +128,24 @@ async function thread(item) {
     conv.append(li);
   }
   $("divider").hidden = rows.length === 0;
+  if (rows.length) {
+    const s = $("scroll");
+    s.scrollTop += $("divider").getBoundingClientRect().top - s.getBoundingClientRect().top - 12;
+  }
+}
+
+function grow() {
+  const r = $("r");
+  if (CSS.supports("field-sizing", "content")) return;
+  r.style.height = "auto";
+  r.style.height = `${r.scrollHeight + 2}px`;
 }
 
 function showNone() {
   state.key = null;
   state.current = null;
+  state.opened++;
+  $("out").setAttribute("href", "/");
   $("open").hidden = true;
   $("none").hidden = false;
   $("inbox").classList.remove("reading");
@@ -144,6 +158,8 @@ function open(key, opts = {}) {
   if (!item) return showNone();
   state.key = key;
   state.current = item;
+  const opened = ++state.opened;
+  $("out").setAttribute("href", `/#${key}`);
   for (const b of document.querySelectorAll("#rows .row")) b.setAttribute("aria-current", String(b.dataset.key === key));
   $("none").hidden = true;
   $("open").hidden = false;
@@ -165,21 +181,30 @@ function open(key, opts = {}) {
   $("text").textContent = item.text;
   $("text").dir = item.dir;
   $("text").dataset.key = key;
-  $("r").value = item.reply || "";
+  $("r").value = drafts.has(key) ? drafts.get(key) : item.reply || "";
+  grow();
   $("r").placeholder = item.kind === "ask" ? "Write an answer" : "Write a reply, or publish as it is";
   say("");
   buttons(item);
   $("scroll").scrollTop = 0;
-  thread(item);
+  thread(item, opened);
   if (location.hash !== `#${key}`) history.replaceState(null, "", `#${key}`);
   if (opts.focus) $("r").focus({ preventScroll: true });
 }
 
-async function load(tab) {
+async function load(tab, quiet) {
+  const asked = ++state.asked;
   const data = await get(`/inbox.json?tab=${tab}`);
-  if (tab !== state.tab) return data;
-  state.items = data.items;
+  if (tab !== state.tab || asked < state.shown) return data;
+  state.shown = asked;
   renderCounts(data.counts);
+  const keys = (list) => list.map((i) => i.key).join();
+  if (quiet && $("list").matches(":hover") && keys(data.items) !== keys(state.items)) {
+    state.held = data.items;
+    return data;
+  }
+  state.held = null;
+  state.items = data.items;
   renderList();
   return data;
 }
@@ -204,29 +229,43 @@ async function act(action) {
   if (!item || state.busy) return;
   if (action === "delete" && !confirm(`Delete this ${item.kind === "ask" ? "question" : "comment"} for good?`)) return;
   state.busy = true;
+  const here = () => state.key === item.key;
   try {
     const res = action === "delete"
       ? await post("/inbox/delete", { key: item.key })
       : await post("/inbox/reply", { key: item.key, reply: $("r").value, action });
+    if (res.status === 200 || res.status === 404) drafts.delete(item.key);
+    if (!here()) {
+      if (res.status === 200 || res.status === 404) await load(state.tab);
+      return;
+    }
     if (res.status === 404) return await leave(item.key);
     if (res.status !== 200) return say("that did not go through, try again", true);
     if (action === "save") {
-      Object.assign(item, res.data);
+      Object.assign(find(item.key) || item, res.data);
       renderList();
-      buttons(item);
-      return say("saved");
+      if (here()) {
+        buttons(find(item.key) || item);
+        say("saved");
+      }
+      return;
     }
     const stays = action === "publish" && item.state === "published" && state.tab === "answered";
     if (stays || (action === "publish" && res.data.state !== "published")) {
-      Object.assign(item, res.data);
       await load(state.tab);
-      buttons(find(item.key) || item);
+      if (!here()) return;
+      buttons(find(item.key) || Object.assign(item, res.data));
       return say(stays ? "updated" : "it needs an answer first", !stays);
     }
-    await leave(item.key);
+    const before = state.items.slice();
+    await load(state.tab);
+    if (!here()) return;
+    const next = nextAfter(item.key, before);
+    if (next) open(next);
+    else showNone();
     say({ publish: "published", unpublish: "taken down", delete: "deleted" }[action]);
   } catch {
-    say("could not reach the inbox, try again", true);
+    if (here()) say("could not reach the inbox, try again", true);
   } finally {
     state.busy = false;
   }
@@ -259,7 +298,7 @@ async function fromHash() {
 async function refresh() {
   if (document.visibilityState !== "visible" || state.busy) return;
   try {
-    await load(state.tab);
+    await load(state.tab, true);
     const item = find(state.key);
     if (item) buttons(item);
   } catch {}
@@ -272,6 +311,12 @@ document.querySelector(".tabs").addEventListener("click", (e) => {
 $("rows").addEventListener("click", (e) => {
   const b = e.target.closest(".row");
   if (b) open(b.dataset.key, { focus: wide.matches });
+});
+$("list").addEventListener("mouseleave", () => {
+  if (!state.held) return;
+  state.items = state.held;
+  state.held = null;
+  renderList();
 });
 $("back").addEventListener("click", () => {
   const key = state.key;
@@ -288,6 +333,8 @@ $("reply").addEventListener("submit", (e) => {
 });
 for (const id of ["save", "down", "del"]) $(id).addEventListener("click", (e) => act(e.currentTarget.dataset.act));
 $("r").addEventListener("input", () => {
+  if (state.key) drafts.set(state.key, $("r").value);
+  grow();
   if (state.current) buttons(state.current);
 });
 $("r").addEventListener("keydown", (e) => {
