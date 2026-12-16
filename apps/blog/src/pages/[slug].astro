@@ -69,8 +69,10 @@ const label = (p: Post, kind: 'prev' | 'next') => (p.lang === 'ar' ? (kind === '
 <script>
   import { initZoom } from '@saeed/ui/zoom';
   import { initCode, initHeadings, initNotes } from '../scripts/post';
+  import { initLines } from '../scripts/lines-boot';
   initZoom('.prose figure img');
   initCode(document);
   initHeadings(document);
   initNotes(document);
+  initLines();
 </script>

@@ -57,12 +57,42 @@ export function initHeadings(root: ParentNode): void {
   }
 }
 
-const WIDE = '(min-width: 1280px)';
+export const WIDE = '(min-width: 1280px)';
+
+const anchors = new Map<HTMLElement, HTMLElement>();
+const watched = new WeakSet<HTMLElement>();
+
+export function placeNotes(prose: HTMLElement): void {
+  if (!matchMedia(WIDE).matches) return;
+  const top = prose.getBoundingClientRect().top;
+  const list = [...anchors]
+    .filter(([note]) => note.isConnected && prose.contains(note))
+    .map(([note, anchor]) => ({ note, y: anchor.getBoundingClientRect().top - top - 4 }))
+    .sort((a, b) => a.y - b.y);
+  let floor = 0;
+  for (const { note, y } of list) {
+    const at = Math.max(y, floor);
+    note.style.top = `${Math.round(at)}px`;
+    floor = at + note.offsetHeight + 14;
+  }
+}
+
+export function addNote(prose: HTMLElement, note: HTMLElement, anchor: HTMLElement): void {
+  anchors.set(note, anchor);
+  prose.append(note);
+  prose.classList.add('side');
+  if (!watched.has(prose)) {
+    watched.add(prose);
+    new ResizeObserver(() => placeNotes(prose)).observe(prose);
+    matchMedia(WIDE).addEventListener('change', () => placeNotes(prose));
+    document.fonts?.ready.then(() => placeNotes(prose));
+  }
+  placeNotes(prose);
+}
 
 export function initNotes(root: Document): void {
   const prose = root.querySelector<HTMLElement>('.prose');
   if (!prose?.querySelector('section[data-footnotes]')) return;
-  const pairs: { ref: HTMLAnchorElement; note: HTMLElement }[] = [];
   for (const ref of prose.querySelectorAll<HTMLAnchorElement>('a[data-footnote-ref]')) {
     const li = root.getElementById(decodeURIComponent(ref.hash.slice(1)));
     if (!li) continue;
@@ -76,8 +106,6 @@ export function initNotes(root: Document): void {
     n.className = 'n mono';
     n.textContent = ref.textContent ?? '';
     note.append(n, ...body.childNodes);
-    prose.append(note);
-    pairs.push({ ref, note });
     const hot = (on: boolean) => {
       note.classList.toggle('hot', on);
       ref.classList.toggle('hot', on);
@@ -92,21 +120,6 @@ export function initNotes(root: Document): void {
       hot(true);
       setTimeout(() => hot(false), COPIED_MS);
     });
+    addNote(prose, note, ref);
   }
-  if (!pairs.length) return;
-  prose.classList.add('side');
-  const place = () => {
-    if (!matchMedia(WIDE).matches) return;
-    const top = prose.getBoundingClientRect().top;
-    let floor = 0;
-    for (const { ref, note } of pairs) {
-      const y = Math.max(ref.getBoundingClientRect().top - top - 4, floor);
-      note.style.top = `${Math.round(y)}px`;
-      floor = y + note.offsetHeight + 14;
-    }
-  };
-  new ResizeObserver(place).observe(prose);
-  matchMedia(WIDE).addEventListener('change', place);
-  root.fonts?.ready.then(place);
-  place();
 }
