@@ -166,15 +166,17 @@ function open(key, opts = {}) {
   $("inbox").classList.add("reading");
   const src = $("src");
   src.replaceChildren();
-  if (item.kind === "comment") {
+  if (item.post) {
     const a = el("a", null, item.title || item.post);
     a.href = `${BLOG}${item.post}/`;
     a.target = "_blank";
     a.rel = "noopener";
-    src.append("on ", a, `, ${item.ago}`);
+    src.append(item.kind === "ask" ? "asked on " : "on ", a, `, ${item.ago}`);
   } else {
     src.append(`asked on saeed.cool, ${item.ago}`);
   }
+  $("quote").hidden = !item.quote;
+  $("quote").textContent = item.quote || "";
   $("who").textContent = item.name || "someone";
   $("who").dir = "auto";
   $("when").textContent = item.at ? item.at.slice(0, 10) : "";
