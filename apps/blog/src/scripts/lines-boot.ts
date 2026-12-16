@@ -138,10 +138,12 @@ function anchor(prose: HTMLElement, g: Group, gid: number, w: LineWords, lang: L
 }
 
 function fallback(rest: Group[], w: LineWords): void {
-  const list = document.querySelector<HTMLOListElement>('#talk .remarks');
-  if (!list || !rest.length) return;
+  const remarks = document.querySelector<HTMLOListElement>('#talk .remarks');
+  if (!remarks || !rest.length) return;
+  const list = el('ol', 'remarks lines');
+  remarks.after(list);
   for (const g of rest) {
-    const li = el('li', 'rm rm-line');
+    const li = el('li', 'rm rm-line qn');
     const q = el('p', 'rm-q', g.quote);
     q.dir = 'auto';
     li.append(q, ...entries(g, w));
@@ -151,12 +153,18 @@ function fallback(rest: Group[], w: LineWords): void {
   if (head) head.hidden = false;
 }
 
+function put(node: HTMLElement, x: number, y: number): void {
+  const base = (node.offsetParent ?? document.body).getBoundingClientRect();
+  node.style.left = `${Math.round(x - base.left)}px`;
+  node.style.top = `${Math.round(y - base.top)}px`;
+}
+
 function asker(prose: HTMLElement, slug: string, lang: Lang, w: LineWords): void {
   const coarse = matchMedia('(pointer: coarse)').matches;
   let btn: HTMLButtonElement | null = null;
   let pop: HTMLElement | null = null;
   let back: Element | null = null;
-  let picked: { quote: string; box: DOMRect } | null = null;
+  let picked: { quote: string; range: Range; block: HTMLElement } | null = null;
 
   const clear = () => {
     btn?.remove();
@@ -166,18 +174,26 @@ function asker(prose: HTMLElement, slug: string, lang: Lang, w: LineWords): void
     if (!pop) return;
     pop.remove();
     pop = null;
-    if (refocus) {
-      const to = back instanceof HTMLElement && back.isConnected && back !== document.body ? back : prose;
-      to.focus({ preventScroll: true });
+    if (!refocus) return;
+    if (back instanceof HTMLElement && back.isConnected && back.matches('a[href], button, input, textarea, select, [tabindex]')) {
+      back.focus({ preventScroll: true });
+      return;
     }
+    const to = picked?.block.isConnected ? picked.block : prose;
+    if (!to.hasAttribute('tabindex')) {
+      to.tabIndex = -1;
+      to.addEventListener('blur', () => to.removeAttribute('tabindex'), { once: true });
+    }
+    to.focus({ preventScroll: true });
   };
 
   const open = () => {
     if (!picked) return;
-    const { quote, box } = picked;
+    const { quote, range } = picked;
     close(false);
-    back = document.activeElement;
+    back = document.activeElement === btn ? null : document.activeElement;
     pop = el('div', 'askp');
+    const mine = pop;
     pop.setAttribute('role', 'dialog');
     pop.setAttribute('aria-labelledby', 'askp-h');
     pop.lang = lang;
@@ -223,9 +239,14 @@ function asker(prose: HTMLElement, slug: string, lang: Lang, w: LineWords): void
     foot.append(said, left);
     pop.append(hd, qp, ta, row, foot);
     document.body.append(pop);
+    const box = range.getBoundingClientRect();
     const width = pop.offsetWidth;
-    pop.style.left = `${Math.round(Math.min(Math.max(16, scrollX + box.left), scrollX + innerWidth - width - 16))}px`;
-    pop.style.top = `${Math.round(scrollY + box.bottom + 14)}px`;
+    const height = pop.offsetHeight;
+    const below = box.bottom + 14;
+    const above = box.top - 14 - height;
+    const y = below + height <= innerHeight - 16 ? below : above >= 16 ? above : Math.max(16, innerHeight - height - 16);
+    pop.style.left = `${Math.round(scrollX + Math.min(Math.max(16, box.left), innerWidth - width - 16))}px`;
+    pop.style.top = `${Math.round(scrollY + y)}px`;
     ta.focus({ preventScroll: true });
 
     let busy = false;
@@ -243,13 +264,15 @@ function asker(prose: HTMLElement, slug: string, lang: Lang, w: LineWords): void
       send.textContent = w.sending;
       const r = await call(`${API}/ask`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: v.question, name: nm.value.trim(), post: slug, quote: v.quote, website: hp.value }) });
       busy = false;
-      if (!pop) return;
+      if (pop !== mine) return;
       if (r?.status === 201) {
         const done = el('p', 'done');
         done.append(bubble(), w.sent);
         done.setAttribute('role', 'status');
-        pop.replaceChildren(done);
-        setTimeout(() => close(), 3200);
+        mine.replaceChildren(done);
+        setTimeout(() => {
+          if (pop === mine) close();
+        }, 3200);
         return;
       }
       send.textContent = w.send;
@@ -281,7 +304,7 @@ function asker(prose: HTMLElement, slug: string, lang: Lang, w: LineWords): void
     const rects = r.getClientRects();
     const box = r.getBoundingClientRect();
     const edge = coarse ? rects[rects.length - 1] ?? box : rects[0] ?? box;
-    picked = { quote, box };
+    picked = { quote, range: r.cloneRange(), block };
     clear();
     btn = el('button', 'askb mono');
     btn.type = 'button';
@@ -289,11 +312,10 @@ function asker(prose: HTMLElement, slug: string, lang: Lang, w: LineWords): void
     btn.append(bubble(), w.ask);
     btn.addEventListener('pointerdown', (e) => e.preventDefault());
     btn.addEventListener('click', open);
-    document.body.append(btn);
+    (block.closest('.prose > *') ?? block).after(btn);
     const half = btn.offsetWidth / 2;
-    const mid = scrollX + (coarse ? edge.left + edge.width / 2 : box.left + box.width / 2);
-    btn.style.left = `${Math.round(Math.min(Math.max(8, mid - half), scrollX + innerWidth - btn.offsetWidth - 8))}px`;
-    btn.style.top = `${Math.round(coarse ? scrollY + edge.bottom + 14 : scrollY + edge.top - btn.offsetHeight - 14)}px`;
+    const mid = coarse ? edge.left + edge.width / 2 : box.left + box.width / 2;
+    put(btn, Math.min(Math.max(8, mid - half), innerWidth - btn.offsetWidth - 8), coarse ? edge.bottom + 14 : edge.top - btn.offsetHeight - 14);
     requestAnimationFrame(() => btn?.classList.add('show'));
   };
 
@@ -339,7 +361,6 @@ export function initLines(): void {
     const r = await call(`${API}/asked?post=${encodeURIComponent(slug)}`);
     const items: Asked[] | null = r?.ok ? readAsked(await r.json().catch(() => null)) : null;
     if (!items) return;
-    prose.tabIndex = -1;
     const rest: Group[] = [];
     group(items).forEach((g, i) => anchor(prose, g, i, w, lang, rest));
     fallback(rest, w);

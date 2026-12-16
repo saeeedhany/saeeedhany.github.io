@@ -213,7 +213,7 @@ footer > .in { min-width: 0; }
   .top .links { padding-top: 0; }
   .under { position: static; margin-top: 8px; flex-direction: column; align-items: flex-start; width: auto; max-width: 100%; }
   .clock { white-space: normal; line-height: 1.7; max-width: 100%; }
-  .clock .wb { white-space: nowrap; }
+  .clock .wb, .clock .hijri { white-space: nowrap; }
   .heard { position: static; margin-top: 14px; max-width: 100%; min-width: 0; }
   .top .side { min-width: 0; max-width: 100%; }
   .page { grid-template-columns: minmax(0, 1fr); padding: 8vh 7vw 6vh; row-gap: 4vh; }

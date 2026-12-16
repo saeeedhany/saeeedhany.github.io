@@ -88,7 +88,8 @@
 .prose .qcard { margin: 12px 0 20px; padding: 16px 20px; background: #151517; border: 1px solid var(--line); border-radius: 6px; font-size: 15px; animation: askin .3s var(--ease); }
 .prose .qcard[hidden] { display: none; }
 .prose[lang="ar"] .qn { font-size: 15.5px; line-height: 1.9; }
-.askb { position: absolute; z-index: 50; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg); background: #151517; border: 1px solid #2c2c30; border-radius: 99px; padding: 7px 15px 7px 12px; cursor: pointer; box-shadow: 0 6px 18px rgb(0 0 0 / .4); opacity: 0; transform: translateY(5px) scale(.97); transition: opacity .25s var(--ease), transform .3s var(--ease), border-color .3s; }
+.prose:focus, .prose [tabindex="-1"]:focus { outline: none; }
+.askb { position: absolute; z-index: 50; margin: 0 !important; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg); background: #151517; border: 1px solid #2c2c30; border-radius: 99px; padding: 7px 15px 7px 12px; cursor: pointer; box-shadow: 0 6px 18px rgb(0 0 0 / .4); opacity: 0; transform: translateY(5px) scale(.97); transition: opacity .25s var(--ease), transform .3s var(--ease), border-color .3s; }
 .askb .ic { color: var(--star); }
 .askb::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; margin-left: -4px; background: #151517; border-right: 1px solid #2c2c30; border-bottom: 1px solid #2c2c30; transform: rotate(45deg); transition: border-color .3s; }
 .askb.below::after { bottom: auto; top: -5px; transform: rotate(225deg); }
@@ -121,7 +122,7 @@
 .askp .foot .n.near { color: var(--star); }
 .askp .done { display: flex; align-items: center; gap: 10px; margin: 4px 0 2px; color: var(--fg); font-size: 16px; }
 .askp .done .ic { width: 20px; height: 20px; color: var(--star); }
-.askp[lang="ar"] .foot, .askp[lang="ar"] .lb { font-family: "IBM Plex Sans Arabic", sans-serif; letter-spacing: 0; }
+.askp[lang="ar"] .foot, .askp[lang="ar"] .lb, .askp[lang="ar"] .send, .askb:lang(ar), .qn:lang(ar) .who { font-family: "IBM Plex Sans Arabic", sans-serif; letter-spacing: 0; }
 .rm-line .rm-q { font-size: 14px; color: var(--dim); padding-inline-start: 12px; border-inline-start: 1px solid var(--star); margin-bottom: 10px; }
 .prose .sn { display: none; }
 @media (min-width: 1280px) {
