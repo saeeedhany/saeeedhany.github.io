@@ -339,12 +339,11 @@ class Store:
                 "INSERT INTO questions (question, name, asked, who) VALUES (?, ?, ?, ?)", (question, name, now, who)
             ).lastrowid
 
-    def add_limited(self, question: str, name: str | None, who: str) -> bool:
+    def add_limited(self, question: str, name: str | None, who: str) -> int | None:
         with self.lock:
             if self.recent(who) >= LIMIT_PER_HOUR:
-                return False
-            self.add(question, name, who)
-            return True
+                return None
+            return self.add(question, name, who)
 
     def visit(self, ip: str, country: str | None, now: datetime | None = None) -> dict:
         now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
@@ -480,6 +479,7 @@ class Store:
             "visitors": {"today": today, "countries": countries, "total": int(total[0]) if total else 0},
             "now": self.get_meta("now") or "",
             "comments": {"waiting": [remark(r) for r in waiting], "published": shown},
+            "inbox": self.inbox_summary(now, title),
             "likes": {"today": likes_today, "total": likes_total},
         }
 
@@ -512,17 +512,16 @@ class Store:
                     c.execute("DELETE FROM likes WHERE post = ? AND who = ?", (post, who))
         return self.likes(post, who)
 
-    def add_comment_limited(self, post: str, body: str, name: str | None, who: str) -> bool:
+    def add_comment_limited(self, post: str, body: str, name: str | None, who: str) -> int | None:
         now = datetime.now(timezone.utc)
         since = (now - timedelta(hours=1)).isoformat(timespec="seconds")
         with self.lock, self.db() as c:
             if c.execute("SELECT COUNT(*) FROM comments WHERE who = ? AND at > ?", (who, since)).fetchone()[0] >= COMMENTS_PER_HOUR:
-                return False
-            c.execute(
+                return None
+            return c.execute(
                 "INSERT INTO comments (post, body, name, at, who) VALUES (?, ?, ?, ?, ?)",
                 (post, body, name, now.isoformat(timespec="seconds"), who),
-            )
-            return True
+            ).lastrowid
 
     def comments(self, post: str) -> list[dict]:
         with self.db() as c:
@@ -570,6 +569,17 @@ class Store:
             "title": (title(post) if title else post) if post else None,
         }
 
+    def inbox_summary(self, now: datetime | None = None, title=None) -> dict:
+        box = self.inbox("waiting", now, title)
+        items = box["items"]
+        return {
+            "waiting": box["counts"]["waiting"],
+            "asks": sum(1 for i in items if i["kind"] == "ask"),
+            "comments": sum(1 for i in items if i["kind"] == "comment"),
+            "answered": box["counts"]["answered"],
+            "newest": items[0] if items else None,
+        }
+
     def inbox(self, tab: str, now: datetime | None = None, title=None) -> dict:
         now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
         published = 1 if tab == "answered" else 0
@@ -612,12 +622,14 @@ def header_text(text: str) -> str:
     return "=?UTF-8?B?" + base64.b64encode(text.encode()).decode() + "?="
 
 
-def notify(cfg: Config, question: str, name: str | None, title: str = "New question") -> None:
+def notify(cfg: Config, question: str, name: str | None, title: str = "New question", key: str = "") -> None:
     if not cfg.ntfy_url:
         return
     body = question + (f"\n\nfrom {name}" if name else "")
     headers = {"Title": header_text(title)}
-    if cfg.admin_url:
+    if cfg.inbox_url and key:
+        headers["Click"] = f"{cfg.inbox_url}#{key}"
+    elif cfg.admin_url:
         headers["Click"] = cfg.admin_url
 
     def send():
@@ -846,16 +858,18 @@ class Public(Handler):
                 return self.send(400, {"error": err}, self.cors())
             if not self.posts.known(post):
                 return self.send(404, {"error": "post"}, self.cors())
-            if not self.store.add_comment_limited(post, body, name, self.who()):
+            cid = self.store.add_comment_limited(post, body, name, self.who())
+            if cid is None:
                 return self.send(429, {"error": "limit"}, self.cors())
-            notify(self.cfg, body, name, f"New comment on {self.posts.title(post)}")
+            notify(self.cfg, body, name, f"New comment on {self.posts.title(post)}", f"c{cid}")
             return self.send(201, {"ok": True}, self.cors())
         q, name, err = validate(data)
         if err:
             return self.send(400, {"error": err}, self.cors())
-        if not self.store.add_limited(q, name, self.store.who(self.ip())):
+        qid = self.store.add_limited(q, name, self.store.who(self.ip()))
+        if qid is None:
             return self.send(429, {"error": "limit"}, self.cors())
-        notify(self.cfg, q, name)
+        notify(self.cfg, q, name, key=f"q{qid}")
         self.send(201, {"ok": True}, self.cors())
 
 
