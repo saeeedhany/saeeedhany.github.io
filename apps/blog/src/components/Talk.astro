@@ -9,7 +9,7 @@ const w = words(lang);
 ---
 <section class="talk" id="talk" data-post={slug} data-lang={lang} aria-label={w.comments} hidden>
   <div class="talk-bar">
-    <button class="like mono" type="button" aria-pressed="false"><span class="st" aria-hidden="true">☆</span><span class="lt">{w.like}</span></button>
+    <button class="like mono" type="button" aria-pressed="false"><svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.78 5.98 6.55.71-4.88 4.43 1.35 6.45L12 17.12l-5.8 3.25 1.35-6.45-4.88-4.43 6.55-.71z" /></svg><span class="lt">{w.like}</span></button>
   </div>
   <h2 class="mono" hidden>{w.comments}</h2>
   <ol class="remarks"></ol>

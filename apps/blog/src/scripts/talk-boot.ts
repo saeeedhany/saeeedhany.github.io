@@ -67,7 +67,6 @@ export function initTalk(): void {
 
   const paint = () => {
     const v = likeView(state.count, state.liked, lang);
-    like.querySelector('.st')!.textContent = v.star;
     like.querySelector('.lt')!.textContent = v.text;
     like.setAttribute('aria-label', v.label);
     like.setAttribute('aria-pressed', String(state.liked));
