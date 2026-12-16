@@ -25,6 +25,8 @@ DEFAULT_POSTS = "https://blog.saeed.cool/posts.json"
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 COMMENT_MIN = 3
 COMMENT_MAX = 1000
+QUOTE_MIN = 8
+QUOTE_MAX = 600
 COMMENTS_PER_HOUR = 3
 LIKES_PER_HOUR = 30
 NOW_MAX = 200
@@ -305,6 +307,10 @@ class Store:
         self.toggles: dict[str, list[float]] = {}
         with self.db() as c:
             c.executescript(SCHEMA)
+            cols = {r[1] for r in c.execute("PRAGMA table_info(questions)")}
+            for col in ("post", "quote"):
+                if col not in cols:
+                    c.execute(f"ALTER TABLE questions ADD COLUMN {col} TEXT")
             if not c.execute("SELECT v FROM meta WHERE k = 'salt'").fetchone():
                 c.execute("INSERT INTO meta (k, v) VALUES ('salt', ?)", (secrets.token_hex(16),))
             self.salt = c.execute("SELECT v FROM meta WHERE k = 'salt'").fetchone()[0]
@@ -331,18 +337,18 @@ class Store:
         with self.db() as c:
             return c.execute("SELECT COUNT(*) FROM questions WHERE who = ? AND asked > ?", (who, since)).fetchone()[0]
 
-    def add(self, question: str, name: str | None, who: str) -> int:
+    def add(self, question: str, name: str | None, who: str, post: str | None = None, quote: str | None = None) -> int:
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         with self.db() as c:
             return c.execute(
-                "INSERT INTO questions (question, name, asked, who) VALUES (?, ?, ?, ?)", (question, name, now, who)
+                "INSERT INTO questions (question, name, asked, who, post, quote) VALUES (?, ?, ?, ?, ?, ?)", (question, name, now, who, post, quote)
             ).lastrowid
 
-    def add_limited(self, question: str, name: str | None, who: str) -> int | None:
+    def add_limited(self, question: str, name: str | None, who: str, post: str | None = None, quote: str | None = None) -> int | None:
         with self.lock:
             if self.recent(who) >= LIMIT_PER_HOUR:
                 return None
-            return self.add(question, name, who)
+            return self.add(question, name, who, post, quote)
 
     def visit(self, ip: str, country: str | None, now: datetime | None = None) -> dict:
         now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
@@ -407,9 +413,16 @@ class Store:
     def answers(self) -> list[dict]:
         with self.db() as c:
             rows = c.execute(
-                "SELECT id, question, answer, name, answered FROM questions WHERE published = 1 ORDER BY answered DESC, id DESC"
+                "SELECT id, question, answer, name, answered FROM questions WHERE published = 1 AND post IS NULL ORDER BY answered DESC, id DESC"
             ).fetchall()
         return [dict(r) | {"answered": (r["answered"] or "")[:10]} for r in rows]
+
+    def asked(self, post: str) -> list[dict]:
+        with self.db() as c:
+            rows = c.execute(
+                "SELECT id, quote, question, name, answer FROM questions WHERE post = ? AND published = 1 ORDER BY asked, id", (post,)
+            ).fetchall()
+        return [dict(r) for r in rows]
 
     def answer(self, qid: int, text: str, action: str) -> None:
         text = text.strip()
@@ -509,9 +522,9 @@ class Store:
 
     def _entry(self, kind: str, r: sqlite3.Row, now: datetime, title=None) -> dict:
         if kind == "ask":
-            text, at, reply, post = r["question"], r["asked"], r["answer"], None
+            text, at, reply, post, quote = r["question"], r["asked"], r["answer"], r["post"], r["quote"]
         else:
-            text, at, reply, post = r["body"], r["at"], r["reply"], r["post"]
+            text, at, reply, post, quote = r["body"], r["at"], r["reply"], r["post"], None
         state = "published" if r["published"] else ("draft" if reply else "waiting")
         return {
             "key": ("q" if kind == "ask" else "c") + str(r["id"]),
@@ -526,6 +539,7 @@ class Store:
             "state": state,
             "post": post,
             "title": (title(post) if title else post) if post else None,
+            "quote": quote,
         }
 
     def inbox_summary(self, now: datetime | None = None, title=None) -> dict:
@@ -651,6 +665,19 @@ def validate(data) -> tuple[str | None, str | None, str | None]:
     return q, n or None, None
 
 
+def validate_line(data) -> tuple[str | None, str | None, str | None]:
+    if not isinstance(data, dict) or ("post" not in data and "quote" not in data):
+        return None, None, None
+    post = data.get("post")
+    if not isinstance(post, str) or not SLUG.match(post):
+        return None, None, "post"
+    quote = data.get("quote")
+    quote = " ".join(quote.split()) if isinstance(quote, str) else ""
+    if not QUOTE_MIN <= len(quote) <= QUOTE_MAX:
+        return None, None, "quote"
+    return post, quote, None
+
+
 def validate_comment(data) -> tuple[str | None, str | None, str | None, str | None]:
     if not isinstance(data, dict):
         return None, None, None, "short"
@@ -761,7 +788,7 @@ class Public(Handler):
             return self.send(200, self.store.answers(), self.cors() | {"Cache-Control": "public, max-age=30"})
         if path == "/now":
             return self.send(200, {"now": self.store.get_meta("now") or ""}, self.cors() | {"Cache-Control": "public, max-age=60"})
-        if path in ("/likes", "/comments"):
+        if path in ("/likes", "/comments", "/asked"):
             post = parse_qs(urlsplit(self.path).query).get("post", [""])[0]
             if not SLUG.match(post):
                 return self.send(400, {"error": "post"}, self.cors())
@@ -769,6 +796,8 @@ class Public(Handler):
                 return self.send(404, {"error": "post"}, self.cors())
             if path == "/likes":
                 return self.send(200, self.store.likes(post, self.who()), self.cors() | {"Cache-Control": "no-store"})
+            if path == "/asked":
+                return self.send(200, self.store.asked(post), self.cors() | {"Cache-Control": "public, max-age=30"})
             return self.send(200, self.store.comments(post), self.cors() | {"Cache-Control": "public, max-age=30"})
         self.send(404, {"error": "not found"}, self.cors())
 
@@ -825,10 +854,15 @@ class Public(Handler):
         q, name, err = validate(data)
         if err:
             return self.send(400, {"error": err}, self.cors())
-        qid = self.store.add_limited(q, name, self.store.who(self.ip()))
+        post, quote, err = validate_line(data)
+        if err:
+            return self.send(400, {"error": err}, self.cors())
+        if post and not self.posts.known(post):
+            return self.send(404, {"error": "post"}, self.cors())
+        qid = self.store.add_limited(q, name, self.store.who(self.ip()), post, quote)
         if qid is None:
             return self.send(429, {"error": "limit"}, self.cors())
-        notify(self.cfg, q, name, key=f"q{qid}")
+        notify(self.cfg, q, name, f"Question on {self.posts.title(post)}" if post else "New question", f"q{qid}")
         self.send(201, {"ok": True}, self.cors())
 
 
