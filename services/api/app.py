@@ -971,6 +971,33 @@ class Admin(Handler):
                 return url
         return None
 
+    def inbox_write(self, path: str, raw: bytes) -> None:
+        nostore = {"Cache-Control": "no-store"}
+        if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
+            return self.send(415, {"error": "type"}, nostore)
+        try:
+            data = json.loads(raw.decode() or "null")
+        except (ValueError, UnicodeDecodeError):
+            return self.send(400, {"error": "bad"}, nostore)
+        key = data.get("key") if isinstance(data, dict) else None
+        if not isinstance(key, str) or not re.fullmatch(r"[qc]\d+", key):
+            return self.send(400, {"error": "bad"}, nostore)
+        if path == "/inbox/reply":
+            reply, action = data.get("reply"), data.get("action")
+            if not isinstance(reply, str) or action not in ("publish", "save", "unpublish"):
+                return self.send(400, {"error": "bad"}, nostore)
+        if not self.store.item(key):
+            return self.send(404, {"error": "gone"}, nostore)
+        n = int(key[1:])
+        if path == "/inbox/delete":
+            (self.store.delete if key[0] == "q" else self.store.delete_comment)(n)
+            return self.send(200, {"ok": True}, nostore)
+        if key[0] == "q":
+            self.store.answer(n, reply, action)
+        else:
+            self.store.comment_action(n, reply, action)
+        return self.send(200, self.store.item(key, self.posts.title), nostore)
+
     def same_origin(self) -> bool:
         site = self.headers.get("Sec-Fetch-Site")
         if site and site != "same-origin":
@@ -1007,7 +1034,7 @@ class Admin(Handler):
     @guarded
     def do_POST(self):
         path = self.path.split("?", 1)[0]
-        if path not in ("/answer", "/delete", "/now", "/comment", "/comment-delete"):
+        if path not in ("/answer", "/delete", "/now", "/comment", "/comment-delete", "/inbox/reply", "/inbox/delete"):
             return self.send(404, b"not found", content_type="text/plain")
         dashboard = self.from_dashboard()
         if not dashboard and not self.same_origin():
@@ -1015,6 +1042,8 @@ class Admin(Handler):
         raw = self.body()
         if raw is None:
             return self.send(413, b"too big", content_type="text/plain")
+        if path.startswith("/inbox/"):
+            return self.inbox_write(path, raw)
         f = {k: v[0] for k, v in parse_qs(raw.decode("utf-8", "replace"), keep_blank_values=True).items()}
         if path == "/now":
             text = clean_now(f.get("now", ""))
