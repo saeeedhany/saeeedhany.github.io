@@ -1,5 +1,5 @@
 ---
-import { getAnswers } from '../data/answers';
+import { answersKnown, getAnswers } from '../data/answers';
 import { isArabic, metaLine } from '../scripts/answers';
 const answers = await getAnswers();
 const mark = (s: string) => (isArabic(s) ? { lang: 'ar', dir: 'rtl' } : {});
@@ -10,7 +10,7 @@ const mark = (s: string) => (isArabic(s) ? { lang: 'ar', dir: 'rtl' } : {});
   <div class="askrow mono"><input id="who" placeholder="your name, if you want" maxlength="40" aria-label="your name" disabled /><span><span id="left">600</span>&nbsp;&nbsp;<button class="send" id="send" type="button" disabled>send &#8629;</button></span></div>
   <input class="hp" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
   <div class="sent mono on closed" id="sent" role="status">questions are closed for a moment</div>
-  <ul class="qa" id="qa">
+  <ul class="qa" id="qa" data-known={answersKnown() ? "" : undefined}>
     {answers.map((a) => (
       <li data-id={a.id}><p class="q" {...mark(a.question)}>{a.question}</p><p class="a" {...mark(a.answer)}>{a.answer}</p><p class="m mono">{metaLine(a)}</p></li>
     ))}

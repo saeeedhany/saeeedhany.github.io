@@ -28,7 +28,6 @@ export function doorLines(x: {
   post: PostRef | null;
   book: { title: string } | null;
   answer: { question: string } | null;
-  now: string;
 }): Record<DoorKey, Line> {
   const blog: Line = x.post ? { k: shortDay(x.post.date), v: x.post.title } : { k: '', v: FALLBACK.blog };
   if (x.post?.lang === 'ar') blog.lang = 'ar';

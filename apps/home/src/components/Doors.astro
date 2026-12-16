@@ -1,5 +1,5 @@
 ---
-import { BLOG_ORIGIN, BOOKS_ORIGIN, NOW } from '../data/site';
+import { BLOG_ORIGIN, BOOKS_ORIGIN } from '../data/site';
 import { latestPosts, WRITING_DIR } from '../data/posts';
 import { readingNow, BOOKS_DIR } from '../data/books';
 import { getAnswers } from '../data/answers';
@@ -8,7 +8,6 @@ const lines = doorLines({
   post: latestPosts(WRITING_DIR, 1)[0] ?? null,
   book: readingNow(BOOKS_DIR),
   answer: (await getAnswers())[0] ?? null,
-  now: NOW,
 });
 const doors: { k: DoorKey; w: string; href: string; panel?: string }[] = [
   { k: 'blog', w: 'Blog', href: `${BLOG_ORIGIN}/` },

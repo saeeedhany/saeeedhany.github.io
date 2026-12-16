@@ -41,6 +41,6 @@ export function latestPosts(dir: string, n: number): PostRef[] {
   return published(dir, n).map(({ title, date, lang }) => ({ title, date, lang }));
 }
 
-export function recentPosts(dir: string, n: number): { slug: string; title: string; lang: PostRef['lang'] }[] {
-  return published(dir, n).map(({ slug, title, lang }) => ({ slug, title, lang }));
+export function recentSlugs(dir: string, n: number): string[] {
+  return published(dir, n).map(({ slug }) => slug);
 }

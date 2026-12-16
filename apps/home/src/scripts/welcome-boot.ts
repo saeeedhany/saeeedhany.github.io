@@ -1,4 +1,4 @@
-import { KEY, localDay, merge, news, readSeen, welcomeParts, type Part, type Post, type Seen } from './welcome';
+import { KEY, localDay, merge, news, readSeen, welcomeParts, type Part, type Seen } from './welcome';
 
 function storage(): Storage | null {
   try {
@@ -8,10 +8,10 @@ function storage(): Storage | null {
   }
 }
 
-function readPosts(raw: string | undefined): Post[] {
+function readPosts(raw: string | undefined): string[] {
   try {
     const x: unknown = JSON.parse(raw || '[]');
-    return Array.isArray(x) ? x.filter((p): p is Post => !!p && typeof p.slug === 'string' && typeof p.title === 'string') : [];
+    return Array.isArray(x) ? x.filter((p): p is string => typeof p === 'string') : [];
   } catch {
     return [];
   }
@@ -36,8 +36,9 @@ function piece(p: Part): Node {
 
 function run(el: HTMLElement): void {
   const posts = readPosts(el.dataset.posts);
-  const answers = [...document.querySelectorAll<HTMLElement>('#qa li[data-id]')].map((li) => Number(li.dataset.id)).filter(Number.isFinite);
-  const now: Seen = { at: localDay(new Date()), posts: posts.map((p) => p.slug), answers, book: el.dataset.book || null };
+  const qa = document.getElementById('qa');
+  const answers = qa?.hasAttribute('data-known') ? [...qa.querySelectorAll<HTMLElement>('li[data-id]')].map((li) => Number(li.dataset.id)).filter(Number.isFinite) : null;
+  const now: Seen = { at: localDay(new Date()), posts, answers, book: el.dataset.book || null };
   const store = storage();
   let raw: string | null = null;
   try {
@@ -46,7 +47,7 @@ function run(el: HTMLElement): void {
     raw = null;
   }
   const prev = readSeen(raw);
-  const parts = prev ? welcomeParts(news(prev, now, posts), prev.at) : null;
+  const parts = prev ? welcomeParts(news(prev, now), prev.at, now.at) : null;
   if (parts) {
     el.replaceChildren(...parts.map(piece));
     el.hidden = false;

@@ -11,9 +11,9 @@ import Subdomains from '../components/Subdomains.astro';
 import Activity from '../components/Activity.astro';
 import Themes from '../components/Themes.astro';
 import { INTRO, TIME_ZONE } from '../data/site';
-import { recentPosts, WRITING_DIR } from '../data/posts';
+import { recentSlugs, WRITING_DIR } from '../data/posts';
 import { readingNow, BOOKS_DIR } from '../data/books';
-const seenPosts = JSON.stringify(recentPosts(WRITING_DIR, 20));
+const seenPosts = JSON.stringify(recentSlugs(WRITING_DIR, 20));
 const seenBook = readingNow(BOOKS_DIR)?.title ?? '';
 import '../styles/home.css';
 ---
