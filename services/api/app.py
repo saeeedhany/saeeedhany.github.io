@@ -1,7 +1,6 @@
 import base64
 import functools
 import hashlib
-import html
 import ipaddress
 import json
 import os
@@ -412,10 +411,6 @@ class Store:
             ).fetchall()
         return [dict(r) | {"answered": (r["answered"] or "")[:10]} for r in rows]
 
-    def all(self) -> list[sqlite3.Row]:
-        with self.db() as c:
-            return c.execute("SELECT * FROM questions ORDER BY id DESC").fetchall()
-
     def answer(self, qid: int, text: str, action: str) -> None:
         text = text.strip()
         with self.db() as c:
@@ -529,10 +524,6 @@ class Store:
                 "SELECT id, name, body, at, reply FROM comments WHERE post = ? AND published = 1 ORDER BY at, id", (post,)
             ).fetchall()
         return [dict(r) | {"at": r["at"][:10]} for r in rows]
-
-    def all_comments(self) -> list[sqlite3.Row]:
-        with self.db() as c:
-            return c.execute("SELECT * FROM comments ORDER BY id DESC").fetchall()
 
     def comment_action(self, cid: int, reply: str, action: str) -> None:
         reply = reply.strip() or None
@@ -873,31 +864,6 @@ class Public(Handler):
         self.send(201, {"ok": True}, self.cors())
 
 
-PAGE_CSS = """
-:root { color-scheme: dark; }
-* { box-sizing: border-box; }
-body { margin: 0; background: #0a0a0b; color: #ecebe6; font: 15px/1.55 system-ui, sans-serif; }
-main { max-width: 760px; margin: 0 auto; padding: 6vh 22px 12vh; }
-h1 { font-weight: 300; font-size: 26px; margin: 0 0 4vh; }
-h2 { font: 12px ui-monospace, monospace; color: #77756f; letter-spacing: .06em; margin: 5vh 0 12px; }
-h2 i { font-style: normal; color: #3a3936; margin-left: 6px; }
-.q { padding: 18px 0; border-top: 1px solid #1c1c1e; }
-.q p { margin: 0; white-space: pre-line; }
-.q [dir="rtl"] { text-align: right; }
-.m { font: 11px ui-monospace, monospace; color: #77756f; margin: 6px 0 12px; }
-textarea { width: 100%; min-height: 84px; background: #111113; color: #ecebe6; border: 1px solid #222225; border-radius: 6px; padding: 10px 12px; font: inherit; resize: vertical; }
-textarea:focus { outline: none; border-color: #e8d9a8; }
-.row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
-button { background: #1b1b1d; color: #ecebe6; border: 1px solid #2a2a2d; border-radius: 99px; padding: 6px 14px; font: 12px ui-monospace, monospace; cursor: pointer; }
-button:hover { border-color: #e8d9a8; }
-button.go { background: #e8d9a8; color: #0a0a0b; border-color: #e8d9a8; }
-.row form { margin-left: auto; }
-button.del { background: none; color: #77756f; border-color: transparent; }
-button.del:hover { color: #ee8f72; border-color: transparent; }
-.none { color: #3a3936; font: 12px ui-monospace, monospace; }
-"""
-
-
 def ago(stamp: str | None, now: datetime) -> str:
     try:
         then = datetime.fromisoformat(stamp or "")
@@ -916,62 +882,11 @@ def ago(stamp: str | None, now: datetime) -> str:
     return "yesterday" if d == 1 else f"{d} days ago"
 
 
-def esc(s) -> str:
-    return html.escape(s or "", quote=True)
-
-
 def text_dir(s: str) -> str:
     for ch in s or "":
         if ch.isalpha():
             return ' dir="rtl"' if "\u0600" <= ch <= "\u06ff" or "\u0750" <= ch <= "\u077f" or "\ufb50" <= ch <= "\ufeff" else ""
     return ""
-
-
-def item(r: sqlite3.Row) -> str:
-    who = f"{esc(r['name'])} \u00b7 " if r["name"] else ""
-    asked = esc((r["asked"] or "")[:10])
-    done = f" \u00b7 answered {esc(r['answered'])}" if r["answered"] else ""
-    publish = '<button class="go" name="action" value="unpublish">unpublish</button>' if r["published"] else '<button class="go" name="action" value="publish">publish</button>'
-    return f"""<div class="q">
-<p{text_dir(r['question'])}>{esc(r['question'])}</p>
-<div class="m">{who}asked {asked}{done}</div>
-<form method="post" action="/answer"><input type="hidden" name="id" value="{r['id']}">
-<textarea name="answer" placeholder="your answer"{text_dir(r['answer'] or r['question'])}>{esc(r['answer'])}</textarea>
-<div class="row"><button name="action" value="save">save</button>{publish}</div></form>
-<div class="row"><form method="post" action="/delete" onsubmit="return confirm('Delete this question?')"><input type="hidden" name="id" value="{r['id']}"><button class="del">delete</button></form></div>
-</div>"""
-
-
-def remark_item(r: sqlite3.Row) -> str:
-    who = f"{esc(r['name'])} \u00b7 " if r["name"] else ""
-    publish = '<button class="go" name="action" value="unpublish">unpublish</button>' if r["published"] else '<button class="go" name="action" value="publish">publish</button>'
-    return f"""<div class="q">
-<p{text_dir(r['body'])}>{esc(r['body'])}</p>
-<div class="m">{who}on {esc(r['post'])} \u00b7 {esc((r['at'] or '')[:10])}</div>
-<form method="post" action="/comment"><input type="hidden" name="id" value="{r['id']}">
-<textarea name="reply" placeholder="your reply, optional"{text_dir(r['reply'] or r['body'])}>{esc(r['reply'])}</textarea>
-<div class="row"><button name="action" value="save">save</button>{publish}</div></form>
-<div class="row"><form method="post" action="/comment-delete" onsubmit="return confirm('Delete this comment?')"><input type="hidden" name="id" value="{r['id']}"><button class="del">delete</button></form></div>
-</div>"""
-
-
-def page(rows: list[sqlite3.Row], remarks: list[sqlite3.Row] | None = None) -> str:
-    groups = {
-        "new": [r for r in rows if not r["published"] and not r["answer"]],
-        "drafts": [r for r in rows if not r["published"] and r["answer"]],
-        "published": [r for r in rows if r["published"]],
-    }
-    parts = []
-    for name, rs in groups.items():
-        inner = "".join(item(r) for r in rs) or '<p class="none">nothing here</p>'
-        parts.append(f'<section id="{name}"><h2>{name}<i>{len(rs):02d}</i></h2>{inner}</section>')
-    remarks = remarks or []
-    inner = "".join(remark_item(r) for r in remarks) or '<p class="none">nothing here</p>'
-    parts.append(f'<section id="comments"><h2>comments<i>{len(remarks):02d}</i></h2>{inner}</section>')
-    return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>questions</title><style>{PAGE_CSS}</style></head>
-<body><main><h1>questions</h1>{''.join(parts)}</main></body></html>"""
 
 
 INBOX_FILES = {
@@ -1071,8 +986,6 @@ class Admin(Handler):
             if font.is_file():
                 return self.send(200, font.read_bytes(), {"Cache-Control": "max-age=604800"}, FONTS[path[7:]])
             return self.send(404, b"not found", content_type="text/plain")
-        if path == "/old":
-            return self.send(200, page(self.store.all(), self.store.all_comments()).encode(), {"Cache-Control": "no-store"}, "text/html; charset=utf-8")
         if path == "/dashboard.json":
             return self.send(200, self.store.summary(title=self.posts.title), {"Cache-Control": "no-store"})
         if path in ("/inbox.json", "/inbox/thread.json"):
@@ -1094,7 +1007,7 @@ class Admin(Handler):
     def do_POST(self):
         path = self.path.split("?", 1)[0]
         self.framed = False
-        if path not in ("/answer", "/delete", "/now", "/comment", "/comment-delete", "/inbox/reply", "/inbox/delete"):
+        if path not in ("/now", "/inbox/reply", "/inbox/delete"):
             return self.send(404, b"not found", content_type="text/plain")
         dashboard = self.from_dashboard()
         if not dashboard and not self.same_origin():
@@ -1105,26 +1018,10 @@ class Admin(Handler):
         if path.startswith("/inbox/"):
             return self.inbox_write(path, raw)
         f = {k: v[0] for k, v in parse_qs(raw.decode("utf-8", "replace"), keep_blank_values=True).items()}
-        if path == "/now":
-            text = clean_now(f.get("now", ""))
-            if text is None:
-                return self.send(400, b"too long", content_type="text/plain")
-            self.store.put_meta("now", text)
-            return self.send(303, None, {"Location": dashboard or "/"})
-        try:
-            qid = int(f.get("id", ""))
-        except ValueError:
-            return self.send(400, b"bad id", content_type="text/plain")
-        if path == "/comment":
-            self.store.comment_action(qid, f.get("reply", ""), f.get("action", "save"))
-            return self.send(303, None, {"Location": dashboard or "/"})
-        if path == "/comment-delete":
-            self.store.delete_comment(qid)
-            return self.send(303, None, {"Location": dashboard or "/"})
-        if path == "/delete":
-            self.store.delete(qid)
-        else:
-            self.store.answer(qid, f.get("answer", ""), f.get("action", "save"))
+        text = clean_now(f.get("now", ""))
+        if text is None:
+            return self.send(400, b"too long", content_type="text/plain")
+        self.store.put_meta("now", text)
         self.send(303, None, {"Location": dashboard or "/"})
 
 
