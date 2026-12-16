@@ -11,6 +11,10 @@ import Subdomains from '../components/Subdomains.astro';
 import Activity from '../components/Activity.astro';
 import Themes from '../components/Themes.astro';
 import { INTRO, TIME_ZONE } from '../data/site';
+import { recentPosts, WRITING_DIR } from '../data/posts';
+import { readingNow, BOOKS_DIR } from '../data/books';
+const seenPosts = JSON.stringify(recentPosts(WRITING_DIR, 20));
+const seenBook = readingNow(BOOKS_DIR)?.title ?? '';
 import '../styles/home.css';
 ---
 <Page>
@@ -19,7 +23,10 @@ import '../styles/home.css';
       <div class="ident">
         <Name />
         <p class="lede in" style="animation-delay:.15s">{INTRO}</p>
-        <p class="clock mono" id="clock" data-zone={TIME_ZONE}></p>
+        <div class="under">
+          <p class="clock mono" id="clock" data-zone={TIME_ZONE}></p>
+          <p class="welcome mono" id="welcome" hidden data-posts={seenPosts} data-book={seenBook}></p>
+        </div>
       </div>
       <div class="side">
         <Themes />
@@ -49,6 +56,7 @@ import '../styles/home.css';
 <script>
   import '../scripts/doors';
   import '../scripts/fit';
+  import '../scripts/welcome-boot';
   import { startClock } from '../scripts/clock';
   import { startHeard } from '../scripts/heard';
   import { watchEdges } from '../scripts/edges';

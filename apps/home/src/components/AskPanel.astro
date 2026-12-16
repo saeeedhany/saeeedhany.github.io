@@ -12,7 +12,7 @@ const mark = (s: string) => (isArabic(s) ? { lang: 'ar', dir: 'rtl' } : {});
   <div class="sent mono on closed" id="sent" role="status">questions are closed for a moment</div>
   <ul class="qa" id="qa">
     {answers.map((a) => (
-      <li><p class="q" {...mark(a.question)}>{a.question}</p><p class="a" {...mark(a.answer)}>{a.answer}</p><p class="m mono">{metaLine(a)}</p></li>
+      <li data-id={a.id}><p class="q" {...mark(a.question)}>{a.question}</p><p class="a" {...mark(a.answer)}>{a.answer}</p><p class="m mono">{metaLine(a)}</p></li>
     ))}
   </ul>
 </section>

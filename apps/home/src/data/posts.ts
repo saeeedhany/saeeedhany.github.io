@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 
 export interface PostRef {
   title: string;
@@ -28,11 +28,19 @@ export function frontmatter(text: string): Record<string, string> {
   return out;
 }
 
-export function latestPosts(dir: string, n: number): PostRef[] {
+function published(dir: string, n: number): (PostRef & { slug: string })[] {
   return files(dir)
-    .map((p) => frontmatter(readFileSync(p, 'utf8')))
-    .filter((fm) => fm.title && fm.date && fm.draft !== 'true')
-    .map((fm) => ({ title: fm.title, date: fm.date, lang: (fm.lang === 'ar' ? 'ar' : 'en') as PostRef['lang'] }))
+    .map((p) => ({ slug: basename(p, '.md'), fm: frontmatter(readFileSync(p, 'utf8')) }))
+    .filter(({ fm }) => fm.title && fm.date && fm.draft !== 'true')
+    .map(({ slug, fm }) => ({ slug, title: fm.title, date: fm.date, lang: (fm.lang === 'ar' ? 'ar' : 'en') as PostRef['lang'] }))
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, n);
+}
+
+export function latestPosts(dir: string, n: number): PostRef[] {
+  return published(dir, n).map(({ title, date, lang }) => ({ title, date, lang }));
+}
+
+export function recentPosts(dir: string, n: number): { slug: string; title: string; lang: PostRef['lang'] }[] {
+  return published(dir, n).map(({ slug, title, lang }) => ({ slug, title, lang }));
 }
