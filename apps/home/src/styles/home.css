@@ -17,6 +17,7 @@
 .under { position: absolute; left: 0; top: 100%; margin-top: 10px; display: flex; align-items: baseline; gap: 6px 22px; width: max-content; max-width: calc(min(100vw, 1440px) - 2 * clamp(28px, 6vw, 96px)); }
 .clock { font-size: 11px; letter-spacing: .03em; color: var(--faint); white-space: nowrap; opacity: 0; transition: opacity .8s var(--ease); }
 .clock:not(:empty) { opacity: 1; }
+.clock .hijri { font-family: "Reem Kufi", sans-serif; font-weight: 500; font-size: 12.5px; line-height: 1; letter-spacing: 0; word-spacing: .3em; }
 .welcome { min-width: 0; white-space: nowrap; overflow: clip; overflow-clip-margin: 6px; text-overflow: ellipsis; font-size: 11px; letter-spacing: .03em; color: var(--faint); opacity: 0; transition: opacity .8s var(--ease); }
 .welcome.on { opacity: 1; }
 .welcome a { color: var(--dim); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in oklab, var(--dim) 45%, transparent); transition: color .3s, text-decoration-color .3s; }
