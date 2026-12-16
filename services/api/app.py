@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import html
 import ipaddress
@@ -19,6 +20,12 @@ ADMIN_MAX_BODY = 32768
 LIMIT_PER_HOUR = 3
 DEFAULT_ORIGINS = "https://saeed.cool,https://blog.saeed.cool,https://books.saeed.cool"
 DEFAULT_LIST = "https://saeed.cool/subdomains.json"
+DEFAULT_POSTS = "https://blog.saeed.cool/posts.json"
+SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
+COMMENT_MIN = 3
+COMMENT_MAX = 1000
+COMMENTS_PER_HOUR = 3
+LIKES_PER_HOUR = 30
 NOW_MAX = 200
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 DEFAULT_STATUS = ",".join(f"{n}=https://{n}.saeed.cool/" for n in ("mnemo", "pock", "dye", "ase", "dots", "seorg", "seopub"))
@@ -35,6 +42,22 @@ CREATE TABLE IF NOT EXISTS questions (
   who TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS likes (
+  post TEXT NOT NULL,
+  who TEXT NOT NULL,
+  at TEXT NOT NULL,
+  PRIMARY KEY (post, who)
+);
+CREATE TABLE IF NOT EXISTS comments (
+  id INTEGER PRIMARY KEY,
+  post TEXT NOT NULL,
+  body TEXT NOT NULL,
+  name TEXT,
+  at TEXT NOT NULL,
+  reply TEXT,
+  published INTEGER NOT NULL DEFAULT 0,
+  who TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS visits (
   day TEXT NOT NULL,
   who TEXT NOT NULL,
@@ -83,6 +106,8 @@ class Config:
     status_timeout: float = 15
     status_list: str = ""
     status_ntfy_url: str | None = None
+    posts_list: str = ""
+    posts_every: float = 600
 
 
 def sites_from(raw: str) -> list[tuple[str, str]]:
@@ -125,6 +150,8 @@ def config_from_env() -> Config:
         status_every=float(e.get("STATUS_EVERY", "300")),
         status_list=e.get("STATUS_LIST", DEFAULT_LIST),
         status_ntfy_url=e.get("STATUS_NTFY_URL") or None,
+        posts_list=e.get("POSTS_LIST", DEFAULT_POSTS),
+        posts_every=float(e.get("POSTS_EVERY", "600")),
     )
 
 
@@ -218,12 +245,59 @@ class Watch:
             time.sleep(every)
 
 
+class Posts:
+    def __init__(self, source: str = "", timeout: float = 10):
+        self.source = source
+        self.timeout = timeout
+        self.lock = threading.Lock()
+        self.titles: dict[str, str] | None = None
+
+    def loaded(self) -> bool:
+        return self.titles is not None
+
+    def refresh(self) -> None:
+        if not self.source:
+            return
+        req = urllib.request.Request(self.source, headers={"User-Agent": "saeed.cool posts"})
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                data = json.loads(r.read(262144).decode())
+        except Exception:
+            return
+        if not isinstance(data, list):
+            return
+        titles = {}
+        for d in data:
+            if isinstance(d, dict) and isinstance(d.get("slug"), str) and SLUG.match(d["slug"]):
+                t = d.get("title")
+                titles[d["slug"]] = t if isinstance(t, str) and t.strip() else d["slug"]
+        if titles:
+            with self.lock:
+                self.titles = titles
+
+    def known(self, slug) -> bool:
+        if not isinstance(slug, str) or not SLUG.match(slug):
+            return False
+        with self.lock:
+            return self.titles is None or slug in self.titles
+
+    def title(self, slug: str) -> str:
+        with self.lock:
+            return (self.titles or {}).get(slug, slug)
+
+    def forever(self, every: float) -> None:
+        while True:
+            self.refresh()
+            time.sleep(every)
+
+
 class Store:
     def __init__(self, path: str):
         self.path = path
         self.lock = threading.Lock()
         self.day_salt: str | None = None
         self.salt_day: str | None = None
+        self.toggles: dict[str, list[float]] = {}
         with self.db() as c:
             c.executescript(SCHEMA)
             if not c.execute("SELECT v FROM meta WHERE k = 'salt'").fetchone():
@@ -354,7 +428,7 @@ class Store:
                 (text or None, answered, published, qid),
             )
 
-    def summary(self, now: datetime | None = None) -> dict:
+    def summary(self, now: datetime | None = None, title=None) -> dict:
         now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
         with self.db() as c:
             rows = c.execute(
@@ -365,6 +439,23 @@ class Store:
                 "SELECT COUNT(*), COUNT(DISTINCT country) FROM visits WHERE day = ?", (now.date().isoformat(),)
             ).fetchone()
             total = c.execute("SELECT v FROM meta WHERE k = 'total'").fetchone()
+            waiting = c.execute(
+                "SELECT id, post, body, name, at FROM comments WHERE published = 0 ORDER BY id DESC"
+            ).fetchall()
+            shown = c.execute("SELECT COUNT(*) FROM comments WHERE published = 1").fetchone()[0]
+            likes_today = c.execute("SELECT COUNT(*) FROM likes WHERE at >= ?", (now.date().isoformat(),)).fetchone()[0]
+            likes_total = c.execute("SELECT COUNT(*) FROM likes").fetchone()[0]
+
+        def remark(r: sqlite3.Row) -> dict:
+            return {
+                "id": r["id"],
+                "post": r["post"],
+                "title": title(r["post"]) if title else r["post"],
+                "body": r["body"],
+                "name": r["name"],
+                "ago": ago(r["at"], now),
+                "dir": "rtl" if text_dir(r["body"]) else "ltr",
+            }
 
         def card(r: sqlite3.Row) -> dict:
             return {
@@ -382,18 +473,88 @@ class Store:
             "published": published,
             "visitors": {"today": today, "countries": countries, "total": int(total[0]) if total else 0},
             "now": self.get_meta("now") or "",
+            "comments": {"waiting": [remark(r) for r in waiting], "published": shown},
+            "likes": {"today": likes_today, "total": likes_total},
         }
 
     def delete(self, qid: int) -> None:
         with self.db() as c:
             c.execute("DELETE FROM questions WHERE id = ?", (qid,))
 
+    def likes(self, post: str, who: str) -> dict:
+        with self.db() as c:
+            count = c.execute("SELECT COUNT(*) FROM likes WHERE post = ?", (post,)).fetchone()[0]
+            mine = c.execute("SELECT 1 FROM likes WHERE post = ? AND who = ?", (post, who)).fetchone()
+        return {"count": count, "liked": bool(mine)}
 
-def notify(cfg: Config, question: str, name: str | None) -> None:
+    def like(self, post: str, who: str, on: bool) -> dict | None:
+        now = time.time()
+        with self.lock:
+            recent = [t for t in self.toggles.get(who, []) if now - t < 3600]
+            if len(recent) >= LIKES_PER_HOUR:
+                self.toggles[who] = recent
+                return None
+            recent.append(now)
+            self.toggles[who] = recent
+            if len(self.toggles) > 10000:
+                self.toggles = {k: v for k, v in self.toggles.items() if v and now - v[-1] < 3600}
+            with self.db() as c:
+                if on:
+                    at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                    c.execute("INSERT OR IGNORE INTO likes (post, who, at) VALUES (?, ?, ?)", (post, who, at))
+                else:
+                    c.execute("DELETE FROM likes WHERE post = ? AND who = ?", (post, who))
+        return self.likes(post, who)
+
+    def add_comment_limited(self, post: str, body: str, name: str | None, who: str) -> bool:
+        now = datetime.now(timezone.utc)
+        since = (now - timedelta(hours=1)).isoformat(timespec="seconds")
+        with self.lock, self.db() as c:
+            if c.execute("SELECT COUNT(*) FROM comments WHERE who = ? AND at > ?", (who, since)).fetchone()[0] >= COMMENTS_PER_HOUR:
+                return False
+            c.execute(
+                "INSERT INTO comments (post, body, name, at, who) VALUES (?, ?, ?, ?, ?)",
+                (post, body, name, now.isoformat(timespec="seconds"), who),
+            )
+            return True
+
+    def comments(self, post: str) -> list[dict]:
+        with self.db() as c:
+            rows = c.execute(
+                "SELECT id, name, body, at, reply FROM comments WHERE post = ? AND published = 1 ORDER BY at, id", (post,)
+            ).fetchall()
+        return [dict(r) | {"at": r["at"][:10]} for r in rows]
+
+    def all_comments(self) -> list[sqlite3.Row]:
+        with self.db() as c:
+            return c.execute("SELECT * FROM comments ORDER BY id DESC").fetchall()
+
+    def comment_action(self, cid: int, reply: str, action: str) -> None:
+        reply = reply.strip() or None
+        with self.db() as c:
+            if action == "publish":
+                c.execute("UPDATE comments SET reply = ?, published = 1 WHERE id = ?", (reply, cid))
+            elif action == "unpublish":
+                c.execute("UPDATE comments SET reply = ?, published = 0 WHERE id = ?", (reply, cid))
+            else:
+                c.execute("UPDATE comments SET reply = ? WHERE id = ?", (reply, cid))
+
+    def delete_comment(self, cid: int) -> None:
+        with self.db() as c:
+            c.execute("DELETE FROM comments WHERE id = ?", (cid,))
+
+
+def header_text(text: str) -> str:
+    if text.isascii():
+        return text
+    return "=?UTF-8?B?" + base64.b64encode(text.encode()).decode() + "?="
+
+
+def notify(cfg: Config, question: str, name: str | None, title: str = "New question") -> None:
     if not cfg.ntfy_url:
         return
     body = question + (f"\n\nfrom {name}" if name else "")
-    headers = {"Title": "New question"}
+    headers = {"Title": header_text(title)}
     if cfg.admin_url:
         headers["Click"] = cfg.admin_url
 
@@ -457,6 +618,30 @@ def validate(data) -> tuple[str | None, str | None, str | None]:
     return q, n or None, None
 
 
+def validate_comment(data) -> tuple[str | None, str | None, str | None, str | None]:
+    if not isinstance(data, dict):
+        return None, None, None, "short"
+    post = data.get("post")
+    if not isinstance(post, str) or not SLUG.match(post):
+        return None, None, None, "post"
+    b = data.get("body")
+    b = b.strip() if isinstance(b, str) else ""
+    if len(b) < COMMENT_MIN:
+        return None, None, None, "short"
+    if len(b) > COMMENT_MAX:
+        return None, None, None, "long"
+    n = data.get("name")
+    n = n.strip() if isinstance(n, str) else ""
+    if len(n) > 40:
+        return None, None, None, "name"
+    try:
+        b.encode("utf-8")
+        n.encode("utf-8")
+    except UnicodeEncodeError:
+        return None, None, None, "text"
+    return post, b, n or None, None
+
+
 def guarded(fn):
     def run(self):
         try:
@@ -476,6 +661,7 @@ def guarded(fn):
 class Handler(BaseHTTPRequestHandler):
     cfg: Config
     store: Store
+    posts: Posts
     watch: "Watch | None" = None
     server_version = "chips"
     max_body = MAX_BODY
@@ -542,7 +728,19 @@ class Public(Handler):
             return self.send(200, self.store.answers(), self.cors() | {"Cache-Control": "public, max-age=30"})
         if path == "/now":
             return self.send(200, {"now": self.store.get_meta("now") or ""}, self.cors() | {"Cache-Control": "public, max-age=60"})
+        if path in ("/likes", "/comments"):
+            post = parse_qs(urlsplit(self.path).query).get("post", [""])[0]
+            if not SLUG.match(post):
+                return self.send(400, {"error": "post"}, self.cors())
+            if not self.posts.known(post):
+                return self.send(404, {"error": "post"}, self.cors())
+            if path == "/likes":
+                return self.send(200, self.store.likes(post, self.who()), self.cors() | {"Cache-Control": "no-store"})
+            return self.send(200, self.store.comments(post), self.cors() | {"Cache-Control": "public, max-age=30"})
         self.send(404, {"error": "not found"}, self.cors())
+
+    def who(self) -> str:
+        return self.store.who(visitor_key(self.ip()))
 
     def country(self) -> str | None:
         return country_code(self.headers.get("CF-IPCountry")) if self.cfg.trust_cf else None
@@ -550,7 +748,7 @@ class Public(Handler):
     @guarded
     def do_POST(self):
         path = self.path.split("?", 1)[0]
-        if path not in ("/ask", "/visit"):
+        if path not in ("/ask", "/visit", "/like", "/comment"):
             return self.send(404, {"error": "not found"}, self.cors())
         origin = self.headers.get("Origin")
         if origin and origin not in self.cfg.origins:
@@ -568,7 +766,27 @@ class Public(Handler):
             data = json.loads(raw.decode() or "null")
         except (ValueError, UnicodeDecodeError):
             return self.send(400, {"error": "short"}, self.cors())
+        if path == "/like":
+            post = data.get("post") if isinstance(data, dict) else None
+            if not isinstance(post, str) or not SLUG.match(post):
+                return self.send(400, {"error": "post"}, self.cors())
+            if not self.posts.known(post):
+                return self.send(404, {"error": "post"}, self.cors())
+            got = self.store.like(post, self.who(), data.get("on") is not False)
+            if got is None:
+                return self.send(429, {"error": "limit"}, self.cors())
+            return self.send(200, got, self.cors() | {"Cache-Control": "no-store"})
         if isinstance(data, dict) and isinstance(data.get("website"), str) and data["website"].strip():
+            return self.send(201, {"ok": True}, self.cors())
+        if path == "/comment":
+            post, body, name, err = validate_comment(data)
+            if err:
+                return self.send(400, {"error": err}, self.cors())
+            if not self.posts.known(post):
+                return self.send(404, {"error": "post"}, self.cors())
+            if not self.store.add_comment_limited(post, body, name, self.who()):
+                return self.send(429, {"error": "limit"}, self.cors())
+            notify(self.cfg, body, name, f"New comment on {self.posts.title(post)}")
             return self.send(201, {"ok": True}, self.cors())
         q, name, err = validate(data)
         if err:
@@ -648,7 +866,20 @@ def item(r: sqlite3.Row) -> str:
 </div>"""
 
 
-def page(rows: list[sqlite3.Row]) -> str:
+def remark_item(r: sqlite3.Row) -> str:
+    who = f"{esc(r['name'])} \u00b7 " if r["name"] else ""
+    publish = '<button class="go" name="action" value="unpublish">unpublish</button>' if r["published"] else '<button class="go" name="action" value="publish">publish</button>'
+    return f"""<div class="q">
+<p{text_dir(r['body'])}>{esc(r['body'])}</p>
+<div class="m">{who}on {esc(r['post'])} \u00b7 {esc((r['at'] or '')[:10])}</div>
+<form method="post" action="/comment"><input type="hidden" name="id" value="{r['id']}">
+<textarea name="reply" placeholder="your reply, optional"{text_dir(r['reply'] or r['body'])}>{esc(r['reply'])}</textarea>
+<div class="row"><button name="action" value="save">save</button>{publish}</div></form>
+<div class="row"><form method="post" action="/comment-delete" onsubmit="return confirm('Delete this comment?')"><input type="hidden" name="id" value="{r['id']}"><button class="del">delete</button></form></div>
+</div>"""
+
+
+def page(rows: list[sqlite3.Row], remarks: list[sqlite3.Row] | None = None) -> str:
     groups = {
         "new": [r for r in rows if not r["published"] and not r["answer"]],
         "drafts": [r for r in rows if not r["published"] and r["answer"]],
@@ -658,6 +889,9 @@ def page(rows: list[sqlite3.Row]) -> str:
     for name, rs in groups.items():
         inner = "".join(item(r) for r in rs) or '<p class="none">nothing here</p>'
         parts.append(f'<section id="{name}"><h2>{name}<i>{len(rs):02d}</i></h2>{inner}</section>')
+    remarks = remarks or []
+    inner = "".join(remark_item(r) for r in remarks) or '<p class="none">nothing here</p>'
+    parts.append(f'<section id="comments"><h2>comments<i>{len(remarks):02d}</i></h2>{inner}</section>')
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>questions</title><style>{PAGE_CSS}</style></head>
@@ -696,15 +930,15 @@ class Admin(Handler):
     def do_GET(self):
         path = self.path.split("?", 1)[0]
         if path == "/dashboard.json":
-            return self.send(200, self.store.summary(), {"Cache-Control": "no-store"})
+            return self.send(200, self.store.summary(title=self.posts.title), {"Cache-Control": "no-store"})
         if path != "/":
             return self.send(404, b"not found", content_type="text/plain")
-        self.send(200, page(self.store.all()).encode(), {"Cache-Control": "no-store"}, "text/html; charset=utf-8")
+        self.send(200, page(self.store.all(), self.store.all_comments()).encode(), {"Cache-Control": "no-store"}, "text/html; charset=utf-8")
 
     @guarded
     def do_POST(self):
         path = self.path.split("?", 1)[0]
-        if path not in ("/answer", "/delete", "/now"):
+        if path not in ("/answer", "/delete", "/now", "/comment", "/comment-delete"):
             return self.send(404, b"not found", content_type="text/plain")
         dashboard = self.from_dashboard()
         if not dashboard and not self.same_origin():
@@ -723,6 +957,12 @@ class Admin(Handler):
             qid = int(f.get("id", ""))
         except ValueError:
             return self.send(400, b"bad id", content_type="text/plain")
+        if path == "/comment":
+            self.store.comment_action(qid, f.get("reply", ""), f.get("action", "save"))
+            return self.send(303, None, {"Location": dashboard or "/"})
+        if path == "/comment-delete":
+            self.store.delete_comment(qid)
+            return self.send(303, None, {"Location": dashboard or "/"})
         if path == "/delete":
             self.store.delete(qid)
         else:
@@ -738,8 +978,8 @@ class Server(ThreadingHTTPServer):
         pass
 
 
-def start(handler: type, host: str, port: int, cfg: Config, store: Store, watch: Watch | None = None) -> ThreadingHTTPServer:
-    h = type(handler.__name__, (handler,), {"cfg": cfg, "store": store, "watch": watch, "timeout": cfg.timeout})
+def start(handler: type, host: str, port: int, cfg: Config, store: Store, watch: Watch | None = None, posts: Posts | None = None) -> ThreadingHTTPServer:
+    h = type(handler.__name__, (handler,), {"cfg": cfg, "store": store, "watch": watch, "posts": posts or Posts(), "timeout": cfg.timeout})
     server = Server((host, port), h)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
@@ -762,7 +1002,10 @@ def serve(cfg: Config) -> tuple[ThreadingHTTPServer, ThreadingHTTPServer]:
     watch = Watch(cfg.status_sites, cfg.status_timeout, store, cfg.status_list, status_alert(cfg)) if cfg.status_sites or cfg.status_list else None
     if watch:
         threading.Thread(target=watch.forever, args=(cfg.status_every,), daemon=True).start()
-    return start(Public, cfg.public_host, cfg.public_port, cfg, store, watch), start(Admin, cfg.admin_host, cfg.admin_port, cfg, store)
+    posts = Posts(cfg.posts_list, cfg.timeout)
+    if cfg.posts_list:
+        threading.Thread(target=posts.forever, args=(cfg.posts_every,), daemon=True).start()
+    return start(Public, cfg.public_host, cfg.public_port, cfg, store, watch, posts), start(Admin, cfg.admin_host, cfg.admin_port, cfg, store, None, posts)
 
 
 def main() -> None:

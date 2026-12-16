@@ -1,0 +1,29 @@
+---
+import { words, type Lang } from '../scripts/talk';
+interface Props {
+  slug: string;
+  lang: Lang;
+}
+const { slug, lang } = Astro.props;
+const w = words(lang);
+---
+<section class="talk" id="talk" data-post={slug} data-lang={lang} aria-label={w.comments} hidden>
+  <div class="talk-bar">
+    <button class="like mono" type="button" aria-pressed="false"><span class="st" aria-hidden="true">☆</span><span class="lt">{w.like}</span></button>
+  </div>
+  <h2 class="mono" hidden>{w.comments}</h2>
+  <ol class="remarks"></ol>
+  <form class="say" novalidate>
+    <textarea name="body" rows="1" maxlength="1000" dir="auto" placeholder={w.say} aria-label={w.say}></textarea>
+    <div class="say-row">
+      <input name="name" maxlength="40" dir="auto" autocomplete="nickname" placeholder={w.name} aria-label={w.name} />
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button class="send mono" type="submit" disabled>{w.send}</button>
+    </div>
+    <p class="said mono" aria-live="polite"></p>
+  </form>
+</section>
+<script>
+  import { initTalk } from '../scripts/talk-boot';
+  initTalk();
+</script>

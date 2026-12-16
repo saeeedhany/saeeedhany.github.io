@@ -8,6 +8,7 @@ import '../styles/blog.css';
 import '../styles/prose.css';
 import { graph, PERSON, ME } from '@saeed/ui/ld';
 import { relatedBook, relatedPosts } from '../lib/related';
+import Talk from '../components/Talk.astro';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -43,6 +44,7 @@ const label = (p: Post, kind: 'prev' | 'next') => (p.lang === 'ar' ? (kind === '
       <h1>{post.title}</h1>
       {post.description && <p class="lede">{post.description}</p>}
       <div class="prose" lang={post.lang}><Content /></div>
+      <Talk slug={post.slug} lang={post.lang} />
       {(more.length > 0 || book) && (
         <section class="more" aria-label={ar ? 'اقرأ أيضا' : 'keep reading'}>
           <h2 class="mono">{ar ? 'اقرأ أيضا' : 'keep reading'}</h2>
