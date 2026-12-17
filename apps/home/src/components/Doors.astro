@@ -22,7 +22,7 @@ const rtl = (lang?: string) => (lang === 'ar' ? { lang: 'ar', dir: 'rtl' } : {})
   {doors.map((d, i) => (
     <li>
       <a class="door in" style={`animation-delay:${(0.3 + i * 0.06).toFixed(2)}s`} href={d.href} data-k={d.k} data-panel={d.panel} aria-describedby={`d-${d.k}`} aria-keyshortcuts={String(i + 1)}>
-        <span class="n" lang="ar">{'١٢٣٤٥٦٧٨٩'[i]}</span>
+        <span class="n" lang="ar" aria-hidden="true">{'١٢٣٤٥٦٧٨٩'[i]}</span>
         <span class="w">{d.w}</span>
         <span class="d" id={`d-${d.k}`}><span class="k mono">{lines[d.k].k}</span><span class="v" {...rtl(lines[d.k].lang)}>{lines[d.k].v}</span></span>
       </a>

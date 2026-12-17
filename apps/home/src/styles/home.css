@@ -39,7 +39,7 @@ main { position: relative; display: flex; }
 .name { font-size: clamp(30px, 3vw, 40px); font-weight: 500; letter-spacing: -.025em; line-height: 1; display: inline-flex; align-items: center; gap: .32em; cursor: default; }
 .swap { display: inline-grid; justify-items: start; transition: width .9s var(--ease); }
 .swap > * { grid-area: 1 / 1; transition: opacity .9s var(--ease), filter .9s var(--ease), transform .9s var(--ease); white-space: nowrap; }
-.swap .ar { font-family: "Aref Ruqaa", serif; font-weight: 400; letter-spacing: 0; text-align: left; opacity: 0; filter: blur(6px); transform: translateY(4px); font-size: 1.2em; line-height: 1; }
+.swap .ar { font-family: "Aref Ruqaa", serif; font-weight: 400; letter-spacing: 0; text-align: left; opacity: 0; filter: blur(6px); transform: translateY(4px); font-size: 1.2em; line-height: .834; }
 .name.alt .swap .en { opacity: 0; filter: blur(6px); transform: translateY(-4px); }
 .name.alt .swap .ar { opacity: 1; filter: none; transform: none; }
 .star { color: var(--star); display: inline-block; font-size: .62em; transition: transform 1.2s var(--ease), text-shadow .6s; animation: glint 7s ease-in-out infinite; }

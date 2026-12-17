@@ -169,6 +169,7 @@ export function initFind(): void {
       const ar = document.createElement('span');
       ar.className = 'arn';
       ar.lang = 'ar';
+      ar.setAttribute('aria-hidden', 'true');
       ar.textContent = 'لا شيء بهذا الاسم';
       note.replaceChildren('nothing by that name', ar);
     } else note.textContent = '';
