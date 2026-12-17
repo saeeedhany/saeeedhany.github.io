@@ -30,5 +30,9 @@
   "/photos/plan9/bell-labs.jpg": {
     "w": 1600,
     "h": 900
+  },
+  "/photos/plan9/desktop.jpg": {
+    "w": 1600,
+    "h": 900
   }
 }
