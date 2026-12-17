@@ -15,6 +15,8 @@
     "./ld": "./src/ld.ts",
     "./find": "./src/find.ts",
     "./Find.astro": "./src/Find.astro",
-    "./Maybe.astro": "./src/Maybe.astro"
+    "./Maybe.astro": "./src/Maybe.astro",
+    "./ArLine.astro": "./src/ArLine.astro",
+    "./Tammat.astro": "./src/Tammat.astro"
   }
 }

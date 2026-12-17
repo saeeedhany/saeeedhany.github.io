@@ -165,7 +165,13 @@ export function initFind(): void {
     const q = input.value;
     shown = q.trim() ? rank(all, q) : suggestions(all);
     at = 0;
-    note.textContent = q.trim() && !shown.length ? 'nothing by that name' : '';
+    if (q.trim() && !shown.length) {
+      const ar = document.createElement('span');
+      ar.className = 'arn';
+      ar.lang = 'ar';
+      ar.textContent = 'لا شيء بهذا الاسم';
+      note.replaceChildren('nothing by that name', ar);
+    } else note.textContent = '';
     paint();
   };
   const show = () => {

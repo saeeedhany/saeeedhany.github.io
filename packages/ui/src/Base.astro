@@ -34,7 +34,7 @@ const image = url && card ? `${url.origin}/og/${url.pathname.replace(/^\/|\/$/g,
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0a0a0b" />
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e8d9a8' d='M16 2l4.1 8.9 9.7 1.1-7.2 6.6 2 9.6L16 23.3l-8.6 4.9 2-9.6L2.2 12l9.7-1.1z'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-46 -770 979 979'%3E%3Cpath fill='%23e8d9a8' transform='scale(1,-1)' d='M426 289 467 303Q520 318 578 332Q635 346 692 362Q748 378 796 400Q791 385 784 371Q776 357 771 342Q769 335 768 327Q766 319 772 314Q778 310 784 312Q791 315 794 321Q820 377 844 436Q868 496 888 557Q889 559 886 560Q884 562 882 560Q872 544 854 534Q837 523 817 515Q738 484 647 464Q556 443 464 423Q443 419 433 430Q423 440 416 460Q409 480 397 503L344 371Q355 336 362 304Q369 271 368 233Q336 204 293 181Q250 158 198 148Q146 139 87 149Q55 163 44 186Q33 209 36 237Q39 265 50 294Q62 323 76 350Q90 377 99 398Q106 416 100 418Q93 421 87 409Q32 309 12 236Q-7 162 1 112Q9 63 36 36Q64 8 104 2Q144 -4 188 8Q233 21 276 51Q318 81 349 126Q370 157 382 181Q395 205 404 230Q414 256 426 289Z'/%3E%3C/svg%3E" />
     {canonical && <link rel="canonical" href={canonical} />}
     {url && (
       <>
@@ -71,6 +71,7 @@ const image = url && card ? `${url.origin}/og/${url.pathname.replace(/^\/|\/$/g,
       if ('count' in document.body.dataset) afterLoad(() => sendVisit());
       const star = getComputedStyle(document.documentElement).getPropertyValue('--star').trim() || '#e8d9a8';
       console.log(`%c\u2730 you're reading the source. it's all here:%c https://github.com/saeeedhany/saeeedhany.github.io%c\npress / to jump anywhere`, `color:${star};font:12px ui-monospace,monospace`, 'font:12px ui-monospace,monospace', `color:${star};font:12px ui-monospace,monospace`);
+      console.log('%cأهلاً. الكود كله هنا، اقرأ براحتك', `color:${star};font:16px "Aref Ruqaa",serif`);
     </script>
   </body>
 </html>
