@@ -1,4 +1,5 @@
 ---
+import Tammat from '@saeed/ui/Tammat.astro';
 import Base from '@saeed/ui/Base.astro';
 import Crumb from '@saeed/ui/Crumb.astro';
 import { getCollection, render } from 'astro:content';
@@ -44,6 +45,7 @@ const label = (p: Post, kind: 'prev' | 'next') => (p.lang === 'ar' ? (kind === '
       <h1>{post.title}</h1>
       {post.description && <p class="lede">{post.description}</p>}
       <div class="prose" lang={post.lang}><Content /></div>
+      <Tammat />
       <Talk slug={post.slug} lang={post.lang} />
       {(more.length > 0 || book) && (
         <section class="more" aria-label={ar ? 'اقرأ أيضا' : 'keep reading'}>

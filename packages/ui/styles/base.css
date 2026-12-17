@@ -22,6 +22,6 @@ button, input, textarea { font: inherit; color: inherit; }
   .grain { display: none; }
   .in { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
-.arl { margin: 14px 0 22px; max-width: 100%; font-family: "Aref Ruqaa", serif; font-weight: 400; font-size: 29px; line-height: 1.5; letter-spacing: 0; word-spacing: .3em; text-align: left; color: color-mix(in oklab, var(--star) 75%, var(--dim)); }
+.arl[lang="ar"] { margin: 14px 0 22px; max-width: 100%; font-family: "Aref Ruqaa", serif; font-weight: 400; font-size: 29px; line-height: 1.5; letter-spacing: 0; word-spacing: .3em; text-align: left; color: color-mix(in oklab, var(--star) 75%, var(--dim)); }
 .tammat { display: block; margin: 9vh 0 7vh; text-align: center; font-family: "Aref Ruqaa", serif; font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: 0; color: var(--star); }
 .find-note .arn { display: block; margin-top: 4px; font-family: "Aref Ruqaa", serif; font-size: 14px; letter-spacing: 0; word-spacing: .3em; color: var(--faint); }
