@@ -17,7 +17,7 @@
 .under { position: absolute; left: 0; top: 100%; margin-top: 10px; display: flex; align-items: baseline; gap: 6px 22px; width: max-content; max-width: calc(min(100vw, 1440px) - 2 * clamp(28px, 6vw, 96px)); }
 .clock { font-size: 12px; letter-spacing: .03em; color: color-mix(in oklab, var(--fg) 50%, var(--dim)); white-space: nowrap; opacity: 0; transition: opacity .8s var(--ease); }
 .clock:not(:empty) { opacity: 1; }
-.clock .hijri { font-family: "Reem Kufi", sans-serif; font-weight: 500; font-size: 13.5px; line-height: 1; letter-spacing: 0; word-spacing: .3em; }
+.clock .hijri { font-family: "Aref Ruqaa", serif; font-weight: 400; font-size: 15px; line-height: 1; letter-spacing: 0; word-spacing: .3em; }
 .side { position: relative; }
 .heard { position: absolute; right: 0; top: 100%; margin-top: 10px; display: flex; gap: 10px; align-items: baseline; max-width: 400px; background: none; border: 0; padding: 0; font-size: 11px; letter-spacing: .03em; color: var(--faint); cursor: pointer; }
 .heard .k { flex: none; transition: opacity .45s var(--ease); }
@@ -39,7 +39,7 @@ main { position: relative; display: flex; }
 .name { font-size: clamp(30px, 3vw, 40px); font-weight: 500; letter-spacing: -.025em; line-height: 1; display: inline-flex; align-items: center; gap: .32em; cursor: default; }
 .swap { display: inline-grid; justify-items: start; transition: width .9s var(--ease); }
 .swap > * { grid-area: 1 / 1; transition: opacity .9s var(--ease), filter .9s var(--ease), transform .9s var(--ease); white-space: nowrap; }
-.swap .ar { font-family: "Reem Kufi", sans-serif; font-weight: 500; letter-spacing: 0; text-align: left; opacity: 0; filter: blur(6px); transform: translateY(4px); font-size: 1em; line-height: 1; }
+.swap .ar { font-family: "Aref Ruqaa", serif; font-weight: 400; letter-spacing: 0; text-align: left; opacity: 0; filter: blur(6px); transform: translateY(4px); font-size: 1.2em; line-height: 1; }
 .name.alt .swap .en { opacity: 0; filter: blur(6px); transform: translateY(-4px); }
 .name.alt .swap .ar { opacity: 1; filter: none; transform: none; }
 .star { color: var(--star); display: inline-block; font-size: .62em; transition: transform 1.2s var(--ease), text-shadow .6s; animation: glint 7s ease-in-out infinite; }
@@ -52,7 +52,7 @@ main { position: relative; display: flex; }
 .doors li { display: block; }
 .door { position: relative; display: grid; grid-template-columns: 30px minmax(150px, 190px) minmax(0, 1fr); align-items: baseline; width: 100%; padding: 8px 0; font-size: clamp(32px, 4vw, 50px); cursor: pointer; }
 .doors li + li .door { border-top: 1px solid var(--line); }
-.door .n { font-size: 11px; color: var(--faint); transition: color .4s; }
+.door .n { font-family: "Aref Ruqaa", serif; font-weight: 400; font-size: 28px; line-height: 1; letter-spacing: 0; align-self: center; color: var(--faint); transition: color .4s; }
 .door .w .nb { font-size: 10.5px; letter-spacing: .02em; color: var(--star); font-weight: 400; margin-inline-start: 10px; vertical-align: .9em; }
 .door .w { font-size: 1em; font-weight: 300; letter-spacing: -.035em; line-height: 1; transition: transform .5s var(--ease), opacity .4s, color .4s; display: inline-block; white-space: nowrap; }
 .door .d { display: flex; align-items: baseline; gap: 14px; min-width: 0; font-size: 14.5px; line-height: 1.4; color: var(--dim); transition: opacity .45s var(--ease), color .4s; }
@@ -253,7 +253,7 @@ footer > .in { min-width: 0; }
 .vis-n { font-size: clamp(30px, 3.2vw, 46px); font-weight: 300; letter-spacing: -.035em; line-height: .9; color: var(--fg); font-variant-numeric: tabular-nums; }
 .vis-n .num { display: inline-grid; justify-items: start; }
 .vis-n .num > * { grid-area: 1 / 1; transition: opacity .9s var(--ease), filter .9s var(--ease), transform .9s var(--ease); }
-.vis-n .ar { font-family: "Reem Kufi", sans-serif; font-weight: 500; letter-spacing: 0; opacity: 0; filter: blur(6px); transform: translateY(4px); }
+.vis-n .ar { font-family: "Aref Ruqaa", serif; font-weight: 400; letter-spacing: 0; opacity: 0; filter: blur(6px); transform: translateY(4px); }
 body:has(#name.alt) .vis-n .en { opacity: 0; filter: blur(6px); transform: translateY(-4px); }
 body:has(#name.alt) .vis-n .ar { opacity: 1; filter: none; transform: none; }
 .vis-n::before { content: "\2116\00a0"; font-size: .42em; letter-spacing: 0; color: var(--star); vertical-align: .9em; }
