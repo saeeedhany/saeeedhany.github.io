@@ -8,6 +8,8 @@
 .rec-note { margin: 6vh 0 5vh; padding: 22px 26px; border: 1px solid var(--line); border-radius: 8px; background: rgba(232, 217, 168, .025); font-size: 16px; line-height: 1.65; color: var(--fg); font-weight: 300; max-width: 62ch; }
 .rec-note small { display: block; font-family: "Geist Mono", monospace; font-size: 11px; color: var(--star); margin-bottom: 10px; letter-spacing: .04em; }
 .page .by + .prose { margin-top: 6vh; }
+.page h1[lang="ar"] { letter-spacing: 0; line-height: 1.45; font-weight: 400; }
+.prose[lang="ar"] { font-size: 19px; line-height: 2; }
 .prose { font-size: 17px; line-height: 1.78; color: var(--body); max-width: 62ch; }
 .prose > * + * { margin-top: 1.15em; }
 .prose strong { color: var(--fg); font-weight: 500; }

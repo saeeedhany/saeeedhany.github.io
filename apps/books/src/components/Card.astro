@@ -8,11 +8,12 @@ interface Props {
 }
 const { book } = Astro.props;
 const meta = cardMeta(book);
+const ar = book.lang === 'ar';
 ---
 <a class="book" href={`/${book.slug}/`} data-s={book.status}>
   <div class="frame"><Cover book={book} /></div>
-  <div class="t">{book.title}{book.recommended && <span class="rec" aria-label="recommended">&#10032;</span>}</div>
-  <div class="a">{book.author}</div>
+  <div class="t" lang={ar ? 'ar' : undefined} dir={ar ? 'rtl' : undefined}>{book.title}{book.recommended && <span class="rec" aria-label="recommended">&#10032;</span>}</div>
+  <div class="a" lang={ar ? 'ar' : undefined} dir={ar ? 'rtl' : undefined}>{book.author}</div>
   <div class="m mono">
     {meta.left === 'dots' ? <Dots rating={book.rating} /> : <span class={`st-${meta.left}`}>{meta.left}</span>}
     {meta.year && <span>{meta.year}</span>}

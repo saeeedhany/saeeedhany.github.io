@@ -21,15 +21,17 @@ const entry = (await getCollection('books')).find((e) => e.id === book.id)!;
 const { Content } = await render(entry);
 const rows = facts(book);
 const empty = !entry.body?.trim();
+const ar = book.lang === 'ar';
+const say = ar ? { lang: 'ar', dir: 'rtl' } : {};
 const url = `https://books.saeed.cool/${book.slug}/`;
-const work = { '@type': 'Book', name: book.title, author: book.author.split(/,\s*|\s+and\s+/).map((name) => ({ '@type': 'Person', name })), ...(book.year ? { datePublished: String(book.year) } : {}), ...(book.cover ? { image: `https://books.saeed.cool${book.cover.src}` } : {}) };
+const work = { '@type': 'Book', name: book.title, author: book.author.split(/,\s*|\s+and\s+/).map((name) => ({ '@type': 'Person', name })), ...(book.year ? { datePublished: String(book.year) } : {}), inLanguage: book.lang, ...(book.cover ? { image: `https://books.saeed.cool${book.cover.src}` } : {}) };
 const ld = graph(PERSON, { '@type': 'WebPage', '@id': `${url}#page`, url, name: book.title, author: ME, about: work, ...(book.rating ? { review: { '@type': 'Review', author: ME, itemReviewed: work, reviewRating: { '@type': 'Rating', ratingValue: book.rating, bestRating: 5, worstRating: 1 } } } : {}) });
 ---
 <Base
   title={`${book.title}, Saeed's books`}
   description={book.description || `${book.title} by ${book.author}`}
   canonical={`https://books.saeed.cool/${book.slug}/`}
-  card={{ title: book.title, kicker: 'books.saeed.cool', sub: `by ${book.author}`, cover: book.cover?.src ?? null }}
+  card={{ title: book.title, kicker: 'books.saeed.cool', sub: `by ${book.author}`, cover: book.cover?.src ?? null, lang: book.lang }}
   ld={ld}
 >
   <main class="wrap">
@@ -49,10 +51,10 @@ const ld = graph(PERSON, { '@type': 'WebPage', '@id': `${url}#page`, url, name: 
         </div>
       </div>
       <div class="main">
-        <h1>{book.title}</h1>
-        <p class="by">{book.author}</p>
+        <h1 {...say}>{book.title}</h1>
+        <p class="by" {...say}>{book.author}</p>
         {book.recommendNote && <div class="rec-note"><small>&#10032; why I recommend it</small>{book.recommendNote}</div>}
-        <div class="prose">{empty ? book.description && <p>{book.description}</p> : <Content />}</div>
+        <div class="prose" {...say}>{empty ? book.description && <p>{book.description}</p> : <Content />}</div>
         {book.takeaway && <div class="take"><small>what I took away</small><p>{book.takeaway}</p></div>}
         <Tammat />
         {book.tags.length > 0 && <div class="tags">{book.tags.map((t) => <span>{t}</span>)}</div>}

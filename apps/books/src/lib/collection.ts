@@ -13,6 +13,7 @@ export interface Book {
   status: Status;
   rating?: number;
   category: string;
+  lang: 'en' | 'ar';
   tags: string[];
   description?: string;
   recommended: boolean;
@@ -46,6 +47,7 @@ export async function getBooks(): Promise<Book[]> {
         status: e.data.status,
         rating: e.data.rating,
         category: e.data.category,
+        lang: e.data.lang,
         tags: e.data.tags,
         description: e.data.description,
         recommended: e.data.recommended,

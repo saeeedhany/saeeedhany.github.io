@@ -11,6 +11,7 @@ const books = defineCollection({
     status: z.enum(['read', 'reading', 'want']).default('read'),
     rating: z.number().min(1).max(5).optional(),
     category: z.enum(['technical', 'non-fiction', 'fiction', 'garbage']).default('technical'),
+    lang: z.enum(['en', 'ar']).default('en'),
     tags: z.array(z.string()).default([]),
     description: z.string().optional(),
     recommended: z.boolean().default(false),
