@@ -297,9 +297,14 @@ function asker(prose: HTMLElement, slug: string, lang: Lang, w: LineWords): void
     if (pop) return;
     const sel = getSelection();
     if (!sel || sel.isCollapsed || !sel.rangeCount) return clear();
-    const r = sel.getRangeAt(0);
+    let r = sel.getRangeAt(0);
     const block = blockOf(prose, r.startContainer);
-    const quote = cleanQuote(sel.toString());
+    if (block && !block.contains(r.endContainer)) {
+      const cut = r.cloneRange();
+      cut.setEnd(block, block.childNodes.length);
+      if (cleanQuote(cut.toString()) === cleanQuote(sel.toString())) r = cut;
+    }
+    const quote = cleanQuote(r.toString());
     if (!block || block !== blockOf(prose, r.endContainer) || quote.length < QUOTE_MIN || quote.length > QUOTE_MAX) return clear();
     const rects = r.getClientRects();
     const box = r.getBoundingClientRect();
