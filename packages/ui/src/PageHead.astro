@@ -1,0 +1,20 @@
+---
+interface Props {
+  title: string;
+  facts: string[];
+  verse: [string, string];
+}
+const { title, facts, verse } = Astro.props;
+---
+<header class="phead in" style="animation-delay:.08s">
+  <div class="ph-t">
+    <h1>{title}</h1>
+    <p class="ph-f mono">{facts.map((f) => <span>{f}</span>)}</p>
+  </div>
+  <figure class="verse" lang="ar" dir="rtl">
+    <blockquote>
+      <p>{verse[0]}</p>
+      <p>{verse[1]}</p>
+    </blockquote>
+  </figure>
+</header>

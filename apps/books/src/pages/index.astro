@@ -1,6 +1,7 @@
 ---
 import Base from '@saeed/ui/Base.astro';
 import Crumb from '@saeed/ui/Crumb.astro';
+import PageHead from '@saeed/ui/PageHead.astro';
 import Card from '../components/Card.astro';
 import Cover from '../components/Cover.astro';
 import { getBooks } from '../lib/collection';
@@ -17,15 +18,15 @@ const tabs = ['all', 'read', 'reading', 'want'] as const;
   <main class="wrap">
     <div class="top in">
       <Crumb here="books" href="/" />
-      <span class="count mono">{pad2(books.length)} books</span>
     </div>
+    <PageHead title="Books" facts={[`${pad2(books.length)} books`, `${pad2(c.read)} read`, ...(c.reading ? [`${pad2(c.reading)} reading`] : [])]} verse={['أَنا مَنْ بَدَّلَ بِالكُتْبِ الصِّحابا', 'لَمْ أَجِدْ لي وافِيًا إِلّا الكِتابا']} />
     {now && (
-      <div class="feature in" style="animation-delay:.08s">
+      <div class="feature in" style="animation-delay:.14s">
       <a class="now" href={`/${now.slug}/`}>
         <Cover book={now} eager />
         <div>
           <div class="cap mono">reading now</div>
-          <h1>{now.title}</h1>
+          <h2>{now.title}</h2>
           <p class="by">{now.author}</p>
           {now.description && <p class="desc">{now.description}</p>}
         </div>

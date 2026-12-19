@@ -1,9 +1,10 @@
 ---
 import Base from '@saeed/ui/Base.astro';
 import Crumb from '@saeed/ui/Crumb.astro';
+import PageHead from '@saeed/ui/PageHead.astro';
 import Row from '../components/Row.astro';
 import { getPosts } from '../lib/collection';
-import { byYear } from '../lib/posts';
+import { byYear, longDate } from '../lib/posts';
 import '../styles/blog.css';
 import { graph, PERSON, ME } from '@saeed/ui/ld';
 const lede = 'Systems, C, the machine on my desk, and what I learn on the way. In English and in Arabic.';
@@ -18,10 +19,7 @@ const ld = graph(PERSON, { '@type': 'Blog', '@id': 'https://blog.saeed.cool/#blo
       <Crumb here="blog" href="/" />
       <a class="rss mono" href="/rss.xml">rss</a>
     </div>
-    <section class="head in" style="animation-delay:.08s">
-      <h1>Writing</h1>
-      <p>{lede}</p>
-    </section>
+    <PageHead title="Writing" facts={[`${String(posts.length).padStart(2, '0')} posts`, `latest ${longDate(posts[0].date)}`]} verse={['وَما مِنْ كاتِبٍ إِلّا سَيَفْنى', 'وَيُبْقي الدَّهْرُ ما كَتَبَتْ يَداهُ']} />
     <div class="filter in" style="animation-delay:.16s" id="filter" role="group" aria-label="language">
       <span class="pill"></span>
       <button type="button" class="on" data-f="all">all</button>

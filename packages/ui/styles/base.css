@@ -25,3 +25,23 @@ button, input, textarea { font: inherit; color: inherit; }
 .arl[lang="ar"] { margin: 14px 0 22px; max-width: 100%; font-family: "Aref Ruqaa", serif; font-weight: 400; font-size: 29px; line-height: 1.5; letter-spacing: 0; word-spacing: .3em; text-align: left; color: color-mix(in oklab, var(--star) 75%, var(--dim)); }
 .tammat { display: block; margin: 9vh 0 7vh; text-align: center; font-family: "Aref Ruqaa", serif; font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: 0; color: var(--star); }
 .find-note .arn { display: block; margin-top: 4px; font-family: "Aref Ruqaa", serif; font-size: 14px; letter-spacing: 0; word-spacing: .3em; color: var(--faint); }
+.phead { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px 48px; }
+.phead h1 { font-size: 40px; font-weight: 300; letter-spacing: -.03em; line-height: 1.1; }
+.ph-f { display: flex; flex-wrap: wrap; gap: 4px 0; margin-top: 16px; font-size: 12px; color: var(--dim); }
+.ph-f span + span::before { content: "\00b7"; margin: 0 10px; color: var(--faint); }
+.verse { flex: none; margin-bottom: -6px; font-family: "Aref Ruqaa", serif; font-weight: 400; font-size: 23px; line-height: 1.7; letter-spacing: 0; word-spacing: .25em; color: color-mix(in oklab, var(--star) 75%, var(--dim)); }
+.verse p { white-space: nowrap; }
+.verse p:first-child { padding-left: 2.4em; }
+.verse p:last-child { padding-right: 2.4em; text-align: left; }
+@media (max-width: 860px) {
+  .phead { flex-direction: column; align-items: stretch; }
+  .verse { align-self: flex-end; margin-bottom: 0; font-size: 20px; }
+  .verse p:first-child { padding-left: 1.6em; }
+  .verse p:last-child { padding-right: 1.6em; }
+}
+@media (max-width: 380px) {
+  .verse { font-size: 17.5px; }
+  .verse p:first-child { padding-left: .8em; }
+  .verse p:last-child { padding-right: .8em; }
+}
+@media print { .verse { color: var(--dim); } }
