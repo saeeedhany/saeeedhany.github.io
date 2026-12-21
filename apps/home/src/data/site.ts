@@ -5,7 +5,9 @@ export const INTRO = 'I build to understand.';
 export const TIME_ZONE = 'Africa/Cairo';
 export const NOW = 'pock, a translator for Linux desktops, and annotatOS, an operating system written to be read';
 
-export const SUBDOMAINS: readonly { name: string; href: string; line: string }[] = [
+export type Gate = { title: string; ar: string; en: string; password: string; discord?: string };
+
+export const SUBDOMAINS: readonly { name: string; href: string; line: string; gate?: Gate }[] = [
   { name: 'mnemo', href: 'https://mnemo.saeed.cool', line: 'a 3D atlas of the human nervous system' },
   { name: 'pock', href: 'https://pock.saeed.cool', line: 'translate anything on your screen' },
   { name: 'dye', href: 'https://dye.saeed.cool', line: 'dark mode for the light parts of the web' },
@@ -13,6 +15,18 @@ export const SUBDOMAINS: readonly { name: string; href: string; line: string }[]
   { name: 'dots', href: 'https://dots.saeed.cool', line: 'my Arch Linux desktop, one command to install' },
   { name: 'seorg', href: 'https://seorg.saeed.cool', line: 'learn SEO step by step, 24 lessons' },
   { name: 'seopub', href: 'https://seopub.saeed.cool', line: 'publish SEO articles to Salla and Zid' },
+  {
+    name: 'atlal',
+    href: 'https://atlal.saeed.cool',
+    line: 'a memory of the old Arabic web',
+    gate: {
+      title: 'أطلال',
+      ar: 'أولاً حلَلت أهلا ونزَلت سهلاً، ثانيا، أطلال مشروع شخصي شوية، ولكن لازال أي حد يقدر يدخل عليه ويتصفحة، والسبب ورى كونه Private إنه لسة قيد الإنشاء.. عموماً كل اللي عليك تنسخ الرقم السري ده، واستمتع.',
+      en: "First, welcome, make yourself at home. Second, atlal is a somewhat personal project, but anyone can still come in and look around. It is private only because it is still being built. Anyway, all you need is to copy this password, and enjoy.",
+      password: 'atlal-6b8d16-ruins',
+      discord: 'https://discord.gg/uEmWUKrMrQ',
+    },
+  },
 ];
 export type Made = { k: string; name: string; tag: string; line: string; href: string; art?: { src: string; look: 'photo' | 'small' | 'glow'; credit: string } };
 

@@ -1,18 +1,41 @@
 ---
 import { SUBDOMAINS } from '../data/site';
+const gated = SUBDOMAINS.filter((s) => s.gate);
 ---
-<div class="tree-wrap">
-  <div class="aside-cap"><div class="cap mono">also on this domain</div></div>
-  <div class="tree" id="tree">
-    <div class="root mono"><span class="node" id="node"></span>saeed.cool</div>
-    <ul class="subs">
-      {SUBDOMAINS.map((s) => <li><a href={s.href} data-d={s.line} data-n={s.name}><span class="nm mono"><i class="st" aria-hidden="true"></i>{s.name}</span><span class="ds">{s.line}</span></a></li>)}
-    </ul>
-    <svg id="branches" aria-hidden="true"></svg>
+<div class="tree-wrap" id="tree-wrap">
+  <div class="tw-face">
+    <div class="aside-cap"><div class="cap mono">also on this domain</div></div>
+    <div class="tree" id="tree">
+      <div class="root mono"><span class="node" id="node"></span>saeed.cool</div>
+      <ul class="subs">
+        {SUBDOMAINS.map((s) => <li><a href={s.href} data-d={s.line} data-n={s.name} data-gate={s.gate ? s.name : undefined} aria-haspopup={s.gate ? 'dialog' : undefined}><span class="nm mono"><i class="st" aria-hidden="true"></i>{s.name}</span><span class="ds">{s.line}</span></a></li>)}
+      </ul>
+      <svg id="branches" aria-hidden="true"></svg>
+    </div>
+    <p class="sub-d" id="sub-d" aria-live="polite"></p>
   </div>
-  <p class="sub-d" id="sub-d" aria-live="polite"></p>
+  {gated.map((s) => (
+    <section class="gate" id={`gate-${s.name}`} data-for={s.name} role="dialog" aria-labelledby={`gate-${s.name}-h`} lang="ar" dir="rtl" hidden>
+      <div class="gate-bar mono" dir="ltr" lang="en">
+        <button class="gate-back" type="button" data-close>&#8592; also on this domain</button>
+        <button class="gate-lang" type="button" data-en="English" data-ar="عربي" aria-pressed="false">English</button>
+      </div>
+      <h3 class="gate-h" id={`gate-${s.name}-h`}><span class="ar-t">{s.gate!.title}</span><span class="en-t mono" lang="en">{s.name}</span><span class="gate-tag mono" lang="en">private</span></h3>
+      <p class="gate-say" data-ar={s.gate!.ar} data-en={s.gate!.en}>{s.gate!.ar}</p>
+      <div class="gate-pw">
+        <span class="gate-k mono" data-ar="كلمة المرور" data-en="password">كلمة المرور</span>
+        <code class="gate-v mono" lang="en" dir="ltr">{s.gate!.password}</code>
+        <button class="gate-copy mono" type="button" data-ar="انسخ" data-en="copy" data-done-ar="نُسخت" data-done-en="copied">انسخ</button>
+      </div>
+      <div class="gate-go mono">
+        <a class="gate-open" href={s.href} data-ar={`ادخل ${s.gate!.title}`} data-en={`open ${s.name}`}>{`ادخل ${s.gate!.title}`}</a>
+        {s.gate!.discord && <a class="gate-discord" href={s.gate!.discord} data-ar="تكلّم معنا على ديسكورد" data-en="talk with us on discord">تكلّم معنا على ديسكورد</a>}
+      </div>
+    </section>
+  ))}
 </div>
 <script>
   import '../scripts/tree';
+  import '../scripts/gate';
   import '../scripts/status-boot';
 </script>
