@@ -30,6 +30,7 @@ QUOTE_MAX = 600
 COMMENTS_PER_HOUR = 3
 LIKES_PER_HOUR = 30
 NOW_MAX = 200
+HERE_FOR = 75
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 DEFAULT_STATUS = ",".join(f"{n}=https://{n}.saeed.cool/" for n in ("mnemo", "pock", "dye", "ase", "dots", "seorg", "seopub"))
 
@@ -298,6 +299,20 @@ class Posts:
             time.sleep(every)
 
 
+class Here:
+    def __init__(self, ttl: float = HERE_FOR):
+        self.ttl = ttl
+        self.lock = threading.Lock()
+        self.seen: dict[str, float] = {}
+
+    def ping(self, who: str, now: float | None = None) -> int:
+        now = time.monotonic() if now is None else now
+        with self.lock:
+            self.seen[who] = now
+            self.seen = {k: t for k, t in self.seen.items() if now - t < self.ttl}
+            return len(self.seen)
+
+
 class Store:
     def __init__(self, path: str):
         self.path = path
@@ -468,6 +483,10 @@ class Store:
             count = c.execute("SELECT COUNT(*) FROM likes WHERE post = ?", (post,)).fetchone()[0]
             mine = c.execute("SELECT 1 FROM likes WHERE post = ? AND who = ?", (post, who)).fetchone()
         return {"count": count, "liked": bool(mine)}
+
+    def stars(self) -> dict[str, int]:
+        with self.db() as c:
+            return {r[0]: r[1] for r in c.execute("SELECT post, COUNT(*) FROM likes GROUP BY post")}
 
     def like(self, post: str, who: str, on: bool) -> dict | None:
         now = time.time()
@@ -722,6 +741,7 @@ class Handler(BaseHTTPRequestHandler):
     cfg: Config
     store: Store
     posts: Posts
+    here: Here
     watch: "Watch | None" = None
     server_version = "chips"
     max_body = MAX_BODY
@@ -788,6 +808,9 @@ class Public(Handler):
             return self.send(200, self.store.answers(), self.cors() | {"Cache-Control": "public, max-age=30"})
         if path == "/now":
             return self.send(200, {"now": self.store.get_meta("now") or ""}, self.cors() | {"Cache-Control": "public, max-age=60"})
+        if path == "/stars":
+            body = {k: n for k, n in self.store.stars().items() if self.posts.known(k)}
+            return self.send(200, body, self.cors() | {"Cache-Control": "public, max-age=60"})
         if path in ("/likes", "/comments", "/asked"):
             post = parse_qs(urlsplit(self.path).query).get("post", [""])[0]
             if not SLUG.match(post):
@@ -810,7 +833,7 @@ class Public(Handler):
     @guarded
     def do_POST(self):
         path = self.path.split("?", 1)[0]
-        if path not in ("/ask", "/visit", "/like", "/comment"):
+        if path not in ("/ask", "/visit", "/like", "/comment", "/here"):
             return self.send(404, {"error": "not found"}, self.cors())
         origin = self.headers.get("Origin")
         if origin and origin not in self.cfg.origins:
@@ -824,6 +847,8 @@ class Public(Handler):
             return self.send(413, {"error": "big"}, self.cors())
         if path == "/visit":
             return self.send(200, self.store.visit(self.ip(), self.country()), self.cors() | {"Cache-Control": "no-store"})
+        if path == "/here":
+            return self.send(200, {"here": self.here.ping(self.who())}, self.cors() | {"Cache-Control": "no-store"})
         try:
             data = json.loads(raw.decode() or "null")
         except (ValueError, UnicodeDecodeError):
@@ -1036,7 +1061,7 @@ class Server(ThreadingHTTPServer):
 
 
 def start(handler: type, host: str, port: int, cfg: Config, store: Store, watch: Watch | None = None, posts: Posts | None = None) -> ThreadingHTTPServer:
-    h = type(handler.__name__, (handler,), {"cfg": cfg, "store": store, "watch": watch, "posts": posts or Posts(), "timeout": cfg.timeout})
+    h = type(handler.__name__, (handler,), {"cfg": cfg, "store": store, "watch": watch, "posts": posts or Posts(), "here": Here(), "timeout": cfg.timeout})
     server = Server((host, port), h)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server

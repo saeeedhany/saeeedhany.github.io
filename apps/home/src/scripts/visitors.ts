@@ -49,3 +49,5 @@ export function visitLines(v: Visit, now: Date) {
   }
   return { number: v.number.toLocaleString('en'), numberAr: v.number.toLocaleString('ar-EG'), prev, today: v.today, countries: v.countries };
 }
+
+export const hereLine = (n: number): string => (n <= 1 ? 'just you here now' : `${n} here now`);

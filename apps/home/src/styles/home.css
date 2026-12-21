@@ -18,6 +18,8 @@
 .clock { font-size: 12px; letter-spacing: .03em; color: color-mix(in oklab, var(--fg) 50%, var(--dim)); white-space: nowrap; opacity: 0; transition: opacity .8s var(--ease); }
 .clock:not(:empty) { opacity: 1; }
 .clock .hijri { font-family: "Aref Ruqaa", serif; font-weight: 400; font-size: 15px; line-height: 1; letter-spacing: 0; word-spacing: .3em; }
+.clock .season { font-family: "Aref Ruqaa", serif; font-weight: 400; font-size: 15px; line-height: 1; letter-spacing: 0; word-spacing: .3em; color: var(--star); white-space: nowrap; animation: in .9s var(--ease) .4s both; }
+.clock .season svg { width: 11px; height: 11px; margin-left: .35em; fill: currentColor; vertical-align: -1px; }
 .side { position: relative; }
 .heard { position: absolute; right: 0; top: 100%; margin-top: 10px; display: flex; gap: 10px; align-items: baseline; max-width: 400px; background: none; border: 0; padding: 0; font-size: 11px; letter-spacing: .03em; color: var(--faint); cursor: pointer; }
 .heard .k { flex: none; transition: opacity .45s var(--ease); }
@@ -243,7 +245,9 @@ footer > .in { min-width: 0; }
   .top .links { padding-top: 0; }
   .under { position: static; margin-top: 8px; flex-direction: column; align-items: flex-start; width: auto; max-width: 100%; }
   .clock { white-space: normal; line-height: 1.7; max-width: 100%; }
-  .clock .wb, .clock .hijri { white-space: nowrap; }
+  .clock .wb, .clock .hijri, .clock .season { white-space: nowrap; }
+  .clock .sep { display: none; }
+  .clock .season { display: block; width: fit-content; margin-top: 2px; }
   .heard { position: static; margin-top: 14px; max-width: 100%; min-width: 0; }
   .top .side { min-width: 0; max-width: 100%; }
   .page { grid-template-columns: minmax(0, 1fr); padding: 8vh 7vw 6vh; row-gap: 4vh; }
@@ -291,6 +295,9 @@ body:has(#name.alt) .vis-n .ar { opacity: 1; filter: none; transform: none; }
 .vis-prev span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--fg); }
 .vis-cap { margin-top: 16px; height: 16px; font-size: 11.5px; color: var(--dim); }
 .vis-cap b { color: var(--fg); font-weight: 400; }
+.vis-cap .here::before { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 7px 1px 10px; border-radius: 50%; background: var(--star); vertical-align: middle; animation: breathe 4s ease-in-out infinite; }
+.vis-cap .here[data-n="1"]::before { background: var(--faint); animation: none; }
+.vis-cap .here[hidden] { display: none; }
 @media (max-height: 800px) and (min-width: 961px) {
   .wk a { padding: 7px 0; }
   .wk + .wk-cap { margin-top: 20px; }

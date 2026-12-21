@@ -67,8 +67,9 @@ const image = url && card ? `${url.origin}/og/${url.pathname.replace(/^\/|\/$/g,
     <Find />
     <script>
       import './ready';
-      import { afterLoad, sendVisit } from './visit';
+      import { afterLoad, sendVisit, stayHere } from './visit';
       if ('count' in document.body.dataset) afterLoad(() => sendVisit());
+      afterLoad(() => stayHere());
       const star = getComputedStyle(document.documentElement).getPropertyValue('--star').trim() || '#e8d9a8';
       console.log(`%c\u2730 you're reading the source. it's all here:%c https://github.com/saeeedhany/saeeedhany.github.io%c\npress / to jump anywhere`, `color:${star};font:12px ui-monospace,monospace`, 'font:12px ui-monospace,monospace', `color:${star};font:12px ui-monospace,monospace`);
       console.log('%cأهلاً. الكود كله هنا، اقرأ براحتك', `color:${star};font:16px "Aref Ruqaa",serif`);
