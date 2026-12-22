@@ -10,13 +10,13 @@ async function copy(text: string): Promise<boolean> {
 }
 
 function flash(el: HTMLElement, text: string): void {
-  const was = el.dataset.was ?? el.textContent ?? '';
+  const was = el.dataset.was ?? el.innerHTML;
   el.dataset.was = was;
   el.textContent = text;
   el.classList.add('done');
   clearTimeout(Number(el.dataset.t));
   el.dataset.t = String(setTimeout(() => {
-    el.textContent = was;
+    el.innerHTML = was;
     el.classList.remove('done');
   }, COPIED_MS));
 }
@@ -44,7 +44,7 @@ export function initHeadings(root: ParentNode): void {
     const a = document.createElement('a');
     a.className = 'hl mono';
     a.href = `#${h.id}`;
-    a.textContent = '#';
+    a.innerHTML = '<span class="ic ic-link" aria-hidden="true"></span>';
     a.setAttribute('aria-label', `link to ${h.textContent ?? 'this section'}`);
     a.addEventListener('click', async (e) => {
       e.preventDefault();

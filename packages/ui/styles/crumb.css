@@ -1,6 +1,8 @@
 .crumb { font-size: 15px; font-weight: 500; display: inline-flex; gap: .5em; align-items: baseline; }
 .crumb .star { color: var(--star); font-size: .9em; display: inline-block; transition: transform 1.2s var(--ease); }
 .crumb a:hover .star { transform: rotate(144deg); }
+.crumb a { position: relative; }
+.crumb a::before { content: ""; position: absolute; inset: -3px -3px; }
 .crumb .sep { color: var(--faint); font-weight: 300; }
 .crumb .here { color: var(--dim); font-weight: 400; transition: color .3s; }
 .crumb .here:hover { color: var(--fg); }

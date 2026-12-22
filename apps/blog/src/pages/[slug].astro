@@ -61,7 +61,7 @@ const label = (p: Post, kind: 'prev' | 'next') => (p.lang === 'ar' ? (kind === '
         </section>
       )}
       <nav class="end">
-        <a href="/" data-back><small>{ar ? '→ رجوع' : '← back'}</small>{ar ? 'كل الكتابات' : 'all writing'}</a>
+        <a href="/" data-back><small><span class="ic ic-l" aria-hidden="true"></span> {ar ? 'رجوع' : 'back'}</small>{ar ? 'كل الكتابات' : 'all writing'}</a>
         {older && <a href={`/${older.slug}/`} rel="prev" lang={older.lang} dir={older.lang === 'ar' ? 'rtl' : 'ltr'}><small>{label(older, 'prev')}</small>{older.title}</a>}
         {newer && <a href={`/${newer.slug}/`} rel="next" lang={newer.lang} dir={newer.lang === 'ar' ? 'rtl' : 'ltr'}><small>{label(newer, 'next')}</small>{newer.title}</a>}
       </nav>

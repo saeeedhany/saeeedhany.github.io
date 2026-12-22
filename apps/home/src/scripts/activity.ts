@@ -16,7 +16,7 @@ if (graph && cap) {
     const i = (e.target as Element).closest<HTMLElement>('i[data-date]');
     if (!i) return;
     const n = Number(i.dataset.count);
-    cap.innerHTML = `<b>${n || 'no'}</b> contribution${n === 1 ? '' : 's'} on ${fmt(i.dataset.date!)}${n ? ' <span class="go">&#8599;</span>' : ''}`;
+    cap.innerHTML = `<b>${n || 'no'}</b> contribution${n === 1 ? '' : 's'} on ${fmt(i.dataset.date!)}${n ? ' <span class="go ic ic-ne" aria-hidden="true"></span>' : ''}`;
   });
   graph.addEventListener('click', (e) => {
     const i = (e.target as Element).closest<HTMLElement>('i[data-date]');

@@ -58,7 +58,7 @@ const ld = graph(PERSON, { '@type': 'WebPage', '@id': `${url}#page`, url, name: 
         {book.takeaway && <div class="take"><small>what I took away</small><p>{book.takeaway}</p></div>}
         <Tammat />
         {book.tags.length > 0 && <div class="tags">{book.tags.map((t) => <span>{t}</span>)}</div>}
-        <a class="back" href="/">&#8592; all books</a>
+        <a class="back" href="/"><span class="ic ic-l" aria-hidden="true"></span> all books</a>
       </div>
     </article>
   </main>

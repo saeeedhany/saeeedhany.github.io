@@ -24,7 +24,7 @@
 .prose .copy:hover { color: var(--fg); border-color: #2c2c30; }
 .prose .copy.done { color: var(--star); opacity: 1; }
 @media (hover: none) { .prose .copy { opacity: .8; } }
-.prose .hl { background: none; padding: 0; margin-inline-start: .45em; font-size: .62em; font-weight: 400; color: var(--faint); text-decoration: none; opacity: 0; transition: opacity .3s, color .3s; vertical-align: .12em; white-space: nowrap; }
+.prose .hl { --ic: 16px; display: inline-grid; place-items: center; min-width: 26px; min-height: 26px; margin: -6px 0 -6px .2em; padding: 0; background: none; font-size: 12px; font-weight: 400; color: var(--faint); text-decoration: none; opacity: 0; transition: opacity .3s, color .3s; vertical-align: middle; white-space: nowrap; }
 .prose :is(h2, h3):hover .hl, .prose .hl:focus-visible { opacity: 1; }
 .prose .hl:hover { color: var(--star); }
 .prose .hl.done { color: var(--star); opacity: 1; }
@@ -48,6 +48,8 @@
 .end a { transition: color .3s; }
 .end a:hover { color: var(--fg); }
 .end small { display: block; font-size: 11px; color: var(--faint); margin-bottom: 6px; font-family: "Geist Mono", monospace; }
+.end small:has(.ic) { display: flex; align-items: center; gap: 6px; }
+.end small .ic { --ic: 13px; }
 [dir="rtl"] .post .meta { justify-content: flex-end; }
 .prose { max-width: 68ch; }
 .prose figure img:focus-visible { outline: 1px solid var(--star); outline-offset: 4px; }

@@ -17,7 +17,7 @@ const gated = SUBDOMAINS.filter((s) => s.gate);
   {gated.map((s) => (
     <section class="gate" id={`gate-${s.name}`} data-for={s.name} role="dialog" aria-labelledby={`gate-${s.name}-h`} lang="ar" dir="rtl" hidden>
       <div class="gate-bar mono" dir="ltr" lang="en">
-        <button class="gate-back" type="button" data-close>&#8592; also on this domain</button>
+        <button class="gate-back" type="button" data-close><span class="ic ic-l" aria-hidden="true"></span> also on this domain</button>
         <button class="gate-lang" type="button" data-en="English" data-ar="عربي" aria-pressed="false">English</button>
       </div>
       <h3 class="gate-h" id={`gate-${s.name}-h`}><span class="ar-t">{s.gate!.title}</span><span class="en-t mono" lang="en">{s.name}</span><span class="gate-tag mono" lang="en">private</span></h3>
