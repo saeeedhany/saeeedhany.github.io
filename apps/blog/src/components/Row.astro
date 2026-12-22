@@ -8,6 +8,6 @@ const { post } = Astro.props;
 const ar = post.lang === 'ar';
 ---
 <a class="row" href={`/${post.slug}/`} data-l={post.lang} data-y={post.date.getUTCFullYear()} lang={post.lang} dir={ar ? 'rtl' : undefined}>
-  <div class="line"><span class="date mono" dir="ltr">{shortDate(post.date)}</span><span class="t">{post.title}</span><span class="min mono">{minutesLabel(post.minutes, post.lang)}</span></div>
+  <div class="line"><span class="date mono" dir="ltr">{shortDate(post.date)}</span><span class="t">{post.title}</span><span class="min mono"><span class="mn">{minutesLabel(post.minutes, post.lang)}</span></span></div>
   {post.description && <div class="more"><div><p>{post.description}</p></div></div>}
 </a>

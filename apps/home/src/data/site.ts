@@ -50,3 +50,17 @@ export const MADE: readonly { title: string; items: readonly Made[] }[] = [
 
 export const EMAIL ='alsaeedalbasi0ny@gmail.com';
 export const X_URL = 'https://x.com/saeeedhany';
+
+export type Stage = { when: string; now?: boolean; title: string; at: string; atLang?: 'ar'; more?: readonly { name: string; href?: string }[] };
+export const STAGES: readonly Stage[] = [
+  { when: 'since 2025', now: true, title: 'SEO specialist', at: 'مؤسسة الخط المحترف، السعودية', atLang: 'ar', more: [{ name: 'decora-homestore.com', href: 'https://decora-homestore.com' }, { name: 'beytna.store', href: 'https://beytna.store' }] },
+  { when: '2025', title: 'B.Sc. in computer science', at: 'Faculty of Specific Education, Mansoura University' },
+  { when: '2020 to 2024', title: 'freelance web developer', at: 'sites for people and shops, and still, on the side' },
+];
+
+export type Skill = { name: string; icon?: string };
+export const SKILLS: readonly { area: string; items: readonly Skill[] }[] = [
+  { area: 'systems', items: [{ name: 'C', icon: 'c' }, { name: 'C++', icon: 'cpp' }, { name: 'Linux', icon: 'linux' }, { name: 'x86', icon: 'x86' }, { name: 'Shell', icon: 'shell' }, { name: 'Lua', icon: 'lua' }, { name: 'Python', icon: 'python' }] },
+  { area: 'web', items: [{ name: 'HTML', icon: 'html' }, { name: 'CSS', icon: 'css' }, { name: 'JavaScript', icon: 'js' }, { name: 'TypeScript', icon: 'ts' }, { name: 'React', icon: 'react' }, { name: 'Node.js', icon: 'node' }, { name: 'Astro', icon: 'astro' }] },
+  { area: 'seo', items: [{ name: 'technical' }, { name: 'keywords' }, { name: 'content' }, { name: 'Search Console', icon: 'gsc' }, { name: 'Analytics', icon: 'ga' }] },
+];

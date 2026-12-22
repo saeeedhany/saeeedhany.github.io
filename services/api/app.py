@@ -31,6 +31,7 @@ COMMENTS_PER_HOUR = 3
 LIKES_PER_HOUR = 30
 NOW_MAX = 200
 HERE_FOR = 75
+HIJRI_SHIFTS = (-2, -1, 0, 1, 2)
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 DEFAULT_STATUS = ",".join(f"{n}=https://{n}.saeed.cool/" for n in ("mnemo", "pock", "dye", "ase", "dots", "seorg", "seopub"))
 
@@ -344,6 +345,10 @@ class Store:
         with self.lock, self.db() as c:
             c.execute("INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", (k, v))
 
+    def hijri(self) -> int:
+        v = self.get_meta("hijri")
+        return int(v) if v and re.fullmatch(r"-?\d", v) and int(v) in HIJRI_SHIFTS else 0
+
     def who(self, ip: str) -> str:
         return hashlib.sha256((self.salt + ip).encode()).hexdigest()
 
@@ -470,6 +475,7 @@ class Store:
             "published": published,
             "visitors": {"today": today, "countries": countries, "total": int(total[0]) if total else 0},
             "now": self.get_meta("now") or "",
+            "hijri": self.hijri(),
             "inbox": self.inbox_summary(now, title),
             "likes": {"today": likes_today, "total": likes_total},
         }
@@ -807,7 +813,7 @@ class Public(Handler):
         if path == "/answers":
             return self.send(200, self.store.answers(), self.cors() | {"Cache-Control": "public, max-age=30"})
         if path == "/now":
-            return self.send(200, {"now": self.store.get_meta("now") or ""}, self.cors() | {"Cache-Control": "public, max-age=60"})
+            return self.send(200, {"now": self.store.get_meta("now") or "", "hijri": self.store.hijri()}, self.cors() | {"Cache-Control": "public, max-age=60"})
         if path == "/stars":
             body = {k: n for k, n in self.store.stars().items() if self.posts.known(k)}
             return self.send(200, body, self.cors() | {"Cache-Control": "public, max-age=60"})
@@ -1034,7 +1040,7 @@ class Admin(Handler):
     def do_POST(self):
         path = self.path.split("?", 1)[0]
         self.framed = False
-        if path not in ("/now", "/inbox/reply", "/inbox/delete"):
+        if path not in ("/now", "/hijri", "/inbox/reply", "/inbox/delete"):
             return self.send(404, b"not found", content_type="text/plain")
         dashboard = self.from_dashboard()
         if not dashboard and not self.same_origin():
@@ -1045,6 +1051,12 @@ class Admin(Handler):
         if path.startswith("/inbox/"):
             return self.inbox_write(path, raw)
         f = {k: v[0] for k, v in parse_qs(raw.decode("utf-8", "replace"), keep_blank_values=True).items()}
+        if path == "/hijri":
+            shift = f.get("shift", "").strip()
+            if not re.fullmatch(r"[+-]?\d", shift) or int(shift) not in HIJRI_SHIFTS:
+                return self.send(400, b"shift", content_type="text/plain")
+            self.store.put_meta("hijri", str(int(shift)))
+            return self.send(303, None, {"Location": dashboard or "/"})
         text = clean_now(f.get("now", ""))
         if text is None:
             return self.send(400, b"too long", content_type="text/plain")

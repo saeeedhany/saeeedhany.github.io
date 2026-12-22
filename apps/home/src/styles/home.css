@@ -81,9 +81,50 @@ main { position: relative; display: flex; }
 .panel h2 .back { color: var(--faint); cursor: pointer; transition: color .3s; }
 .panel h2 .back:hover { color: var(--fg); }
 .panel p.t { font-size: 17px; line-height: 1.6; max-width: 46ch; margin-bottom: 16px; font-weight: 300; }
-.skills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; max-width: 520px; }
-.skills span { font-size: 12px; border: 1px solid var(--line); color: var(--dim); padding: 5px 10px 5px 9px; border-radius: 99px; display: inline-flex; align-items: center; gap: 7px; }
-.skills span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--star); opacity: .7; }
+.ab-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1180px) {
+  .ab-grid { grid-template-columns: minmax(0, 44ch) minmax(0, 1fr); grid-template-areas: "intro stages" "skills stages"; grid-template-rows: auto 1fr; column-gap: 56px; align-items: start; }
+  .ab-intro { grid-area: intro; }
+  .ab-stages { grid-area: stages; }
+  .ab-skills { grid-area: skills; }
+  .ab-stages .ab-cap { margin-top: 5px; }
+  .ab-intro p.t:last-child { margin-bottom: 0; }
+  .ab-skills .ab-cap { margin: clamp(6px, (100vh - 768px) * .15 + 6px, 26px) 0 9px; }
+}
+.ab-cap { font-size: 11.5px; color: var(--faint); letter-spacing: .04em; margin: 18px 0 11px; }
+.stages { list-style: none; max-width: 580px; }
+.stages li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 0 0 14px 22px; }
+.stages li::before { content: ""; position: absolute; left: 0; top: 5px; width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--dim) 70%, transparent); background: var(--bg); }
+.stages li::after { content: ""; position: absolute; left: 3px; top: 16px; bottom: 4px; width: 1px; background: var(--line); }
+.stages li:last-child { padding-bottom: 0; }
+.stages li:last-child::after { display: none; }
+.stages li.now::before { background: var(--star); border-color: var(--star); animation: ring 2.8s ease-out infinite; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--star) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+.stages .when { font-size: 11.5px; line-height: 17px; color: var(--dim); white-space: nowrap; }
+.stages li.now .when { color: var(--star); }
+.stages .what b { display: block; font-weight: 400; font-size: 15.5px; line-height: 1.35; color: var(--fg); }
+.stages .what .at { display: block; width: fit-content; max-width: 100%; margin-top: 3px; font-size: 13.5px; line-height: 1.5; color: var(--dim); }
+.stages .what .at[lang="ar"] { font-family: "Aref Ruqaa", serif; font-size: 17px; line-height: 1.4; letter-spacing: 0; word-spacing: .2em; }
+.stages .what .more { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 11.5px; }
+.stages .what .more a { color: color-mix(in oklab, var(--fg) 55%, var(--dim)); transition: color .3s; }
+.stages .what .more a::after { content: "\2197"; margin-left: 3px; color: var(--faint); transition: color .3s; }
+.stages .what .more a:hover, .stages .what .more a:hover::after { color: var(--star); }
+.skills { display: grid; gap: 6px; margin: 0; }
+.sk-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: start; }
+.sk-row dt { font-size: 11.5px; color: var(--faint); padding-top: 5px; }
+.sk-row dd { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.skills .sk { font-size: 12px; line-height: 16px; border: 1px solid var(--line); color: var(--dim); padding: 4px 10px 4px 9px; border-radius: 99px; display: inline-flex; align-items: center; transition: color .3s, border-color .3s; }
+.skills .sk svg { width: 12px; height: 12px; flex: none; fill: currentColor; transition: fill .3s; }
+.skills .sk em { font-style: normal; white-space: nowrap; margin-left: 7px; }
+.skills .sk i { width: 5px; height: 5px; margin: 0 9px 0 2px; flex: none; border-radius: 50%; background: var(--star); opacity: .7; }
+.skills .sk:hover { color: var(--fg); border-color: color-mix(in oklab, var(--dim) 45%, transparent); }
+.skills .sk:hover svg { fill: var(--star); }
+@media (min-width: 961px) {
+  .skills .sk { position: relative; padding-top: 3px; padding-bottom: 3px; }
+  .skills .sk:not(.tx) { padding: 3px 6px; }
+  .skills .sk em { position: absolute; z-index: 2; bottom: calc(100% + 7px); left: 50%; margin: 0; padding: 3px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); font-size: 11px; line-height: 14px; pointer-events: none; opacity: 0; transform: translate(-50%, 4px); transition: opacity .25s var(--ease), transform .35s var(--ease); }
+  .skills .sk:hover em { opacity: 1; transform: translate(-50%, 0); }
+}
 body.p-about .home, body.p-ask .home, body.p-work .home { opacity: 0; transform: translateY(-10px); pointer-events: none; }
 body.p-about #about, body.p-ask #ask, body.p-work #work { opacity: 1; transform: none; pointer-events: auto; transition-delay: .15s; }
 
@@ -240,6 +281,9 @@ footer > .in { min-width: 0; }
 .sent.closed { color: var(--faint); }
 .askbox textarea:disabled, .askrow input:disabled { cursor: default; }
 @media (max-width: 960px) {
+  .sk-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .skills { gap: 16px; }
+  .sk-row dt { padding-top: 0; }
   .stage { grid-template-columns: minmax(0, 1fr); row-gap: 4vh; }
   .top { flex-direction: column; gap: 20px; }
   .top .links { padding-top: 0; }

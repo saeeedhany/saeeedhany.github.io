@@ -1,13 +1,59 @@
 ---
-import { NOW } from '../data/site';
+import { NOW, SKILLS, STAGES } from '../data/site';
 ---
 <section class="panel" id="about" aria-label="about" hidden>
   <h2 class="mono"><button class="back" type="button" data-close aria-label="back">&#8592;</button>about</h2>
-  <p class="t">I build systems, CLI tools, and low level things. I care about operating systems, computer architecture, and C.</p>
-  <p class="t">Most of what I make starts as a way to understand something better, not as a product. I don't trust that I understand a thing until I've built it.</p>
-  <p class="t">Right now: <span id="now-v">{NOW}</span>.</p>
-  <div class="skills mono"><span>C</span><span>C++</span><span>Linux</span><span>x86</span><span>Python</span><span>Shell</span><span>Lua</span><span>TypeScript</span><span>SEO</span></div>
+  <div class="ab-grid">
+    <div class="ab-intro">
+      <p class="t">I build systems, CLI tools, and low level things. I care about operating systems, computer architecture, and C.</p>
+      <p class="t">Most of what I make starts as a way to understand something better, not as a product. I don't trust that I understand a thing until I've built it.</p>
+      <p class="t">Right now: <span id="now-v">{NOW}</span>.</p>
+    </div>
+    <div class="ab-stages">
+      <div class="ab-cap mono">so far</div>
+      <ol class="stages">
+        {STAGES.map((s) => (
+          <li class:list={{ now: s.now }}>
+            <span class="when mono">{s.when}</span>
+            <div class="what">
+              <b>{s.title}</b>
+              <span class="at" lang={s.atLang} dir={s.atLang ? 'rtl' : undefined}>{s.at}</span>
+              {s.more && <span class="more mono">{s.more.map((m) => (m.href ? <a href={m.href}>{m.name}</a> : <span>{m.name}</span>))}</span>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="ab-skills">
+      <div class="ab-cap mono">good at</div>
+      <dl class="skills">
+        {SKILLS.map((g) => (
+          <div class="sk-row">
+            <dt class="mono">{g.area}</dt>
+            <dd class="mono">
+              {g.items.map((k) => (
+                k.icon ? (
+                  <span class="sk"><svg aria-hidden="true"><use data-href={`/skills.svg#${k.icon}`} /></svg><em>{k.name}</em></span>
+                ) : (
+                  <span class="sk tx"><i aria-hidden="true"></i>{k.name}</span>
+                )
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
 </section>
 <script>
   import '../scripts/now-boot';
+  const about = document.getElementById('about');
+  if (about) {
+    const io = new IntersectionObserver((seen) => {
+      if (!seen.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      about.querySelectorAll<SVGUseElement>('use[data-href]').forEach((u) => u.setAttribute('href', u.dataset.href!));
+    });
+    io.observe(about);
+  }
 </script>

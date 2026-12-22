@@ -31,7 +31,7 @@ export function buildIndex(x: {
     { t: 'Front door', u: `${HOME}/`, k: 'page', s: 'saeed.cool', w: 'home' },
     { t: 'Writing', u: `${BLOG}/`, k: 'page', s: 'every post', w: 'blog posts' },
     { t: 'Books', u: `${BOOKS}/`, k: 'page', s: 'the shelf', w: 'reading library' },
-    { t: 'About', u: `${HOME}/#about`, k: 'page', s: 'who I am and what I work on', w: 'me skills now' },
+    { t: 'About', u: `${HOME}/#about`, k: 'page', s: 'who I am and what I work on', w: 'me skills now seo specialist timeline experience degree freelance' },
     { t: 'Ask', u: `${HOME}/#ask`, k: 'page', s: 'ask me anything', w: 'question answers' },
     { t: 'Work', u: `${HOME}/#work`, k: 'page', s: 'projects, and sites made for friends', w: 'projects made' },
   ];

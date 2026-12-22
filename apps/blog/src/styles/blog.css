@@ -41,6 +41,9 @@ html { scrollbar-color: #2a2a2d transparent; }
   .row .line { grid-template-columns: 52px minmax(0, 1fr); }
   .row .t { overflow-wrap: anywhere; }
   .row .min { display: none; }
+  .row .min:has(.stars) { display: inline-flex; grid-row: 1; grid-column: 3; }
+  .row .min .mn { display: none; }
+  .row .stars, .row[dir="rtl"] .stars { margin: 0; }
   .row .more p { padding-left: 70px; }
   .row[dir="rtl"] .more p { padding: 8px 70px 2px 0; }
 }

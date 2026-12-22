@@ -7,8 +7,16 @@ export function clockLine(now: Date, zone: string): string {
   return `${time} here, ${hour < 7 ? 'probably asleep' : 'probably building'}`;
 }
 
-export function hijriDate(now: Date, zone: string): string {
-  const parts = hijri(zone).formatToParts(now);
+const DAY = 864e5;
+const moved = (now: Date, shift: number) => new Date(now.getTime() + shift * DAY);
+
+export function readShift(v: unknown): number {
+  const n = typeof v === 'string' && /^-?\d$/.test(v) ? Number(v) : v;
+  return typeof n === 'number' && Number.isInteger(n) && Math.abs(n) <= 2 ? n : 0;
+}
+
+export function hijriDate(now: Date, zone: string, shift = 0): string {
+  const parts = hijri(zone).formatToParts(moved(now, shift));
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? '';
   return `${part('day')} ${part('month')} ${part('year')}`;
 }
@@ -18,8 +26,8 @@ const weekday = (zone: string) => new Intl.DateTimeFormat('en', { timeZone: zone
 
 export type Season = { text: string; moon: boolean };
 
-export function season(now: Date, zone: string): Season | null {
-  const parts = hijriNum(zone).formatToParts(now);
+export function season(now: Date, zone: string, shift = 0): Season | null {
+  const parts = hijriNum(zone).formatToParts(moved(now, shift));
   const month = Number(parts.find((p) => p.type === 'month')?.value);
   const day = Number(parts.find((p) => p.type === 'day')?.value);
   if (month === 10 && day <= 3) return { text: 'عيد مبارك', moon: false };
@@ -31,6 +39,9 @@ export function season(now: Date, zone: string): Season | null {
   if (weekday(zone).format(now) === 'Fri') return { text: 'جمعة مباركة', moon: false };
   return null;
 }
+
+export const SHIFT_KEY = 'hijri';
+
 
 const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.2a9 9 0 1 0 5.3 13.4A7.4 7.4 0 0 1 15.5 3.2z"/></svg>';
 
@@ -47,11 +58,15 @@ export function startClock(el: HTMLElement, zone: string): void {
   greet.dir = 'rtl';
   el.prepend(time, document.createTextNode(' · '), date);
   let said = '';
-  const tick = () => {
+  let shift = 0;
+  try {
+    shift = readShift(localStorage.getItem(SHIFT_KEY));
+  } catch {}
+  const paint = () => {
     const now = new Date();
     time.data = clockLine(now, zone);
-    date.textContent = hijriDate(now, zone);
-    const s = season(now, zone);
+    date.textContent = hijriDate(now, zone, shift);
+    const s = season(now, zone, shift);
     const key = s ? `${s.text}${s.moon}` : '';
     if (key !== said) {
       said = key;
@@ -64,7 +79,14 @@ export function startClock(el: HTMLElement, zone: string): void {
         greet.remove();
       }
     }
+  };
+  const tick = () => {
+    paint();
     setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
   };
+  addEventListener('hijri', (e) => {
+    shift = readShift((e as CustomEvent<unknown>).detail);
+    paint();
+  });
   tick();
 }
