@@ -10,7 +10,7 @@ function bubble(): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', 'ic');
+  svg.setAttribute('class', 'sv');
   for (const d of ['M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-7.2L7 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z', 'M10.1 8.6a2 2 0 1 1 2.6 1.9c-.5.2-.7.6-.7 1.1v.3M12 13.9v.1']) {
     const p = document.createElementNS(SVG, 'path');
     p.setAttribute('d', d);
