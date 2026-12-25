@@ -20,16 +20,16 @@ const gated = SUBDOMAINS.filter((s) => s.gate);
         <button class="gate-back" type="button" data-close><span class="ic ic-l" aria-hidden="true"></span> also on this domain</button>
         <button class="gate-lang" type="button" data-en="English" data-ar="عربي" aria-pressed="false">English</button>
       </div>
-      <h3 class="gate-h" id={`gate-${s.name}-h`}><span class="ar-t">{s.gate!.title}</span><span class="en-t mono" lang="en">{s.name}</span><span class="gate-tag mono" lang="en">private</span></h3>
+      <h3 class="gate-h" id={`gate-${s.name}-h`}><span class="ar-t">{s.gate!.title}</span><span class="en-t mono" lang="en">{s.name}</span>{s.gate!.password && <span class="gate-tag mono" lang="en">private</span>}</h3>
       <p class="gate-say" data-ar={s.gate!.ar} data-en={s.gate!.en}>{s.gate!.ar}</p>
-      <div class="gate-pw">
+      {s.gate!.password && <div class="gate-pw">
         <span class="gate-k mono" data-ar="كلمة المرور" data-en="password">كلمة المرور</span>
         <code class="gate-v mono" lang="en" dir="ltr">{s.gate!.password}</code>
         <button class="gate-copy mono" type="button" data-ar="انسخ" data-en="copy" data-done-ar="نُسخت" data-done-en="copied">انسخ</button>
-      </div>
+      </div>}
       <div class="gate-go mono">
         <a class="gate-open" href={s.href} data-ar={`ادخل ${s.gate!.title}`} data-en={`open ${s.name}`}>{`ادخل ${s.gate!.title}`}</a>
-        {s.gate!.discord && <a class="gate-discord" href={s.gate!.discord} data-ar="تكلّم معنا على ديسكورد" data-en="talk with us on discord">تكلّم معنا على ديسكورد</a>}
+        {s.gate!.links?.map((l) => <a href={l.href} data-ar={l.ar} data-en={l.en}>{l.ar}</a>)}
       </div>
     </section>
   ))}

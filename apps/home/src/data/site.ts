@@ -5,7 +5,7 @@ export const INTRO = 'I build to understand.';
 export const TIME_ZONE = 'Africa/Cairo';
 export const NOW = 'pock, a translator for Linux desktops, and annotatOS, an operating system written to be read';
 
-export type Gate = { title: string; ar: string; en: string; password: string; discord?: string };
+export type Gate = { title: string; ar: string; en: string; password?: string; links?: readonly { href: string; ar: string; en: string }[] };
 
 export const SUBDOMAINS: readonly { name: string; href: string; line: string; gate?: Gate }[] = [
   { name: 'mnemo', href: 'https://mnemo.saeed.cool', line: 'a 3D atlas of the human nervous system' },
@@ -24,7 +24,22 @@ export const SUBDOMAINS: readonly { name: string; href: string; line: string; ga
       ar: 'أولاً حلَلت أهلا ونزَلت سهلاً، ثانيا، أطلال مشروع شخصي شوية، ولكن لازال أي حد يقدر يدخل عليه ويتصفحة، والسبب ورى كونه Private إنه لسة قيد الإنشاء.. عموماً كل اللي عليك تنسخ الرقم السري ده، واستمتع.',
       en: "First, welcome, make yourself at home. Second, atlal is a somewhat personal project, but anyone can still come in and look around. It is private only because it is still being built. Anyway, all you need is to copy this password, and enjoy.",
       password: 'atlal-6b8d16-ruins',
-      discord: 'https://discord.gg/uEmWUKrMrQ',
+      links: [{ href: 'https://discord.gg/uEmWUKrMrQ', ar: 'تكلّم معنا على ديسكورد', en: 'talk with us on discord' }],
+    },
+  },
+  {
+    name: 'bilarabiya',
+    href: 'https://bilarabiya.github.io',
+    line: 'making Arabic work on computers',
+    gate: {
+      title: 'بالعربية',
+      ar: 'بالعربية منظمة تجيب عن مشكلات اللغة العربية في الحاسوب وتحلّها: حروف تظهر مقطّعة، وبحث لا يجد الكلمة وهي أمامك، ونص ينعكس حين تنسخه. ندرس أين تنكسر العربية ولماذا، ثم نصلحها في البرامج التي يستعملها الناس، وكل ما نصنعه حر ومفتوح.',
+      en: 'Bilarabiya, "in Arabic", is an organization that answers and solves the problems of the Arabic language on computers: letters that show up disconnected, searches that miss a word right in front of you, text that comes out reversed when you copy it. We study where Arabic breaks and why, then fix it in the software people already use. Everything we make is free and open.',
+      links: [
+        { href: 'https://bilarabiya.github.io/projects/', ar: 'المشاريع', en: 'projects' },
+        { href: 'https://bilarabiya.github.io/research/', ar: 'الأبحاث', en: 'research' },
+        { href: 'https://github.com/bilarabiya', ar: 'الشفرة على GitHub', en: 'code on GitHub' },
+      ],
     },
   },
 ];
