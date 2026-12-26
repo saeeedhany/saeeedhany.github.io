@@ -38,5 +38,9 @@
   "/photos/ahmed.jpg": {
     "w": 1600,
     "h": 720
+  },
+  "/photos/slop-again/rlhf.png": {
+    "w": 1600,
+    "h": 895
   }
 }
